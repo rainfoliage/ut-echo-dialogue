@@ -234,6 +234,74 @@ body.dr-ui{--heading:WikiMono,DRLocalCN,WikiCN,sans-serif;--body:DRLocalCN,sans-
 
 @media(prefers-reduced-motion:reduce){#dialogueRail{transition:none}}
 
+#readerPicker{max-height:90vh;width:min(860px,94vw);overflow:auto}
+#readerPicker .sub{margin:.55em 0}
+#readerPicker h3{margin:0}
+#readerPicker .readerHead{position:sticky;top:0;z-index:1;background:inherit}
+#readerPicker .readerFoot{position:sticky;bottom:0;display:flex;gap:.4rem;flex-wrap:wrap;background:inherit;padding:.5rem 0}
+#readerPicker .readerFoot label{white-space:nowrap;display:flex;gap:.4em;align-items:center}
+#readerTree{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem;margin:.6rem 0}
+#readerTree section{border:1px solid var(--border,#7776);border-radius:8px;padding:.5rem;max-height:19rem;overflow:auto}
+#readerTree h4{margin:0 0 .35em}
+#readerTree label{display:inline-flex;align-items:flex-start;gap:.3em;white-space:normal}
+#readerTree label input{margin-top:.32em}
+#readerTree ul{padding-inline-start:1rem;margin:.15rem 0;list-style:none}
+#readerTree details ul{margin-inline-start:.4rem}
+#readerTree summary{cursor:pointer}
+button.readerTag{font-size:.82rem;padding:.26rem .45rem;margin:.18rem .18rem .18rem 0;text-align:left}
+#readerTags:empty{display:none}
+.readerGroupList section{border-bottom:1px solid var(--border,#7776);padding:.6rem}
+.readerGroupList section h4{margin:0 0 .3em}
+.readerGroupList section button{white-space:normal;display:block;margin:.3em 0;text-align:left;word-break:break-word}
+.readerEvidence{margin:.65rem 0 .85rem}
+.readerEvidence summary{cursor:pointer}
+.readerEvidence .readerPath{margin:.3em 0}
+
+.readerBranches{border:1px solid var(--line,#666);border-radius:.4rem;margin:.6rem 0;padding:.55rem .7rem}
+.readerBranches summary{font-weight:700}
+.readerBranches ol{padding-inline-start:1.5em}
+.readerBranches li{margin:0 0 .8em}
+.readerBranches p{margin:.35em 0}
+.readerBranches [aria-current=true]{border-color:var(--accent,#eee)}
+
+.twoAudit{margin:.75rem 0;border:1px solid var(--line,#667);border-radius:.45rem;padding:.6rem .8rem}
+.twoAuditItem p{margin:.3rem 0 .6rem;color:var(--text,inherit);font-size:.94rem}
+.twoAuditItem+.twoAuditItem{border-top:1px solid var(--line,#667);padding-top:.45rem}
+
+#readerPicker{background:var(--tinted);color:var(--soft);padding:12px 18px;border:1px solid var(--edge-color)}
+#readerPicker::backdrop{background:#000a}
+#readerPicker .readerHead,#readerPicker .readerFoot{background:var(--tinted);padding:8px 0;align-items:center;z-index:2}
+#readerPicker .readerHead{top:-12px}
+#readerPicker .readerFoot{bottom:-12px}
+#readerTree section,#roomDirectory{background:var(--surface);scrollbar-width:thin}
+#readerTree h4,#readerCount,.readerEvidence>summary,#roomBox summary{color:var(--link)}
+#readerTree label,#roomDirectory label,#roomBox summary{cursor:pointer}
+#readerPicker input{accent-color:var(--accent)}
+#readerPicker label:has(:disabled){opacity:.46}
+#readerPicker small{margin-left:5px;font-variant-numeric:tabular-nums;color:var(--link)}
+#readerTags{max-height:16vh;overflow:auto}
+#readerTags:not(:empty){padding:4px 8px}
+#roomDirectory{max-height:28vh;overflow:auto;list-style:none;padding:8px;margin:4px 0}
+#roomDirectory label{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
+#roomDirectory small{margin-left:auto}
+#roomQuery{width:100%;margin-top:6px}
+#readerOpen[hidden]{display:none}
+#readerOpen{border:1px solid var(--edge-color);height:35px;padding:0 10px;background:var(--recess)}
+#readerApply{background:var(--pressed);color:#fff}
+.readerEvidence{font-size:15px;overflow-wrap:anywhere}
+.readerEvidence>summary{width:fit-content}
+.twoAuditItem b{color:var(--link)}
+@media(max-width:760px){
+ #readerOpen{order:7;font-size:13px;padding:0 5px;margin-bottom:4px}
+ #readerPicker{padding-inline:10px}
+ #readerTags{display:none}body.list #readerTags:not(:empty){display:block}
+ #readerPicker .readerFoot button{padding:5px;font-size:13px}
+}
+
+.customStory details{margin-left:14px}
+.customStory button{display:block;width:100%;overflow-wrap:anywhere}
+#storyFile{max-width:100%;margin:6px 0}
+
 #context{position:sticky;top:0;z-index:2;background:#000;padding:9px 0;margin-bottom:0;gap:10px}
 #context button{font-size:14px;line-height:22px;padding:4px 9px}
 #context .groupNav{gap:5px}
@@ -296,13 +364,12 @@ body.dr-ui{--heading:WikiMono,DRLocalCN,WikiCN,sans-serif;--body:DRLocalCN,sans-
  .articleTitle:has(#goDiff) #copyTitle{margin-left:0}
 }
 
-#dataModes{display:flex;flex:none;background:var(--recess);border:1px solid var(--edge-color);border-radius:3px;padding:2px;gap:2px}
-#dataModes button{height:29px;padding:0 11px;color:var(--soft);font:14px/1 var(--body)}
-#dataModes button[aria-pressed=true]{color:#fff;background:var(--pressed);box-shadow:inset 0 -2px var(--accent)}
-#program>summary,.annotated #program>.chapter{display:none}
-.annotated #program>summary,.noteSource summary{display:list-item;cursor:pointer;color:var(--link);padding-block:6px;font-size:15px;width:fit-content}
-.annotated #program>summary:hover,.noteSource summary:hover{color:white}
-#annotationView[hidden]{display:none}
+.branchCondition{position:sticky;left:0;width:100cqi;max-width:100%;overflow-wrap:anywhere;color:var(--soft);font-size:14px;padding:4px 0}
+.storyStrip #variants>button[data-id]{margin-block:24px}
+#context h3{overflow-wrap:anywhere;max-width:100%}
+
+#program>summary,.noteSource summary{display:list-item;cursor:pointer;color:var(--link);padding-block:6px;font-size:15px;width:fit-content}
+#program>summary:hover,.noteSource summary:hover{color:white}
 #article{overflow-anchor:none}
 #annotationView h3{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #annotationView h3 span{font:16px/1.5 var(--body);overflow-wrap:anywhere}
@@ -317,16 +384,12 @@ body.dr-ui{--heading:WikiMono,DRLocalCN,WikiCN,sans-serif;--body:DRLocalCN,sans-
 @media(min-width:761px) and (max-width:940px){
  .mast{gap:5px;width:100%}
  #home span span{font-size:17px}
- #dataModes button{padding:0 6px;font-size:13px}
 }
 @media(max-width:360px){
  header #help{padding-inline:0}
  #home span span{font-size:14px}
- #dataModes button{padding-inline:5px}
 }
 @media(max-width:760px){
- #dataModes{order:8;margin-bottom:4px}
- #dataModes button{padding-inline:7px;font-size:13px}
  #lookup{flex:1 1 100px;min-width:0;width:auto}
  #lookup svg{display:block}
  #lookup button{padding-inline:6px}
@@ -334,6 +397,13 @@ body.dr-ui{--heading:WikiMono,DRLocalCN,WikiCN,sans-serif;--body:DRLocalCN,sans-
  header #help{margin-right:0}
  #annotationView h3 span{font-size:14px}
 }
+
+#program[open]{padding-bottom:6px}
+#program .info{font-size:14px}
+#program .cell{padding-block:6px}
+#program .technical{margin-block:4px}
+#program .originalGroup{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);cursor:pointer}
+#program input{accent-color:var(--accent)}
 
 #platformOpen{white-space:nowrap;background:var(--recess);border:1px solid var(--edge-color);height:35px;padding-inline:11px}
 #platformOpen[aria-pressed=true]{background:var(--pressed);box-shadow:inset 0 -2px var(--accent)}
@@ -487,7 +557,7 @@ body[data-frame="black"],.frameArt[data-art="black"]{--accent:#bdc0c8;--bar:#151
 
 #frameChoices .frameArt{box-shadow:0 3px 0 var(--accent);margin-bottom:9px}
 @media(prefers-reduced-motion:no-preference){
- header,h3.chapter,.adjust #playbox,#dataModes,#dataModes button,#platformOpen,#results .hit.sel{transition:background-color .4s ease,border-color .4s ease}
+ header,h3.chapter,.adjust #playbox,#platformOpen,#results .hit.sel{transition:background-color .4s ease,border-color .4s ease}
 }
 
 .frameArt[data-art="ruins"]{background-image:url("./borders/ruins.png")}

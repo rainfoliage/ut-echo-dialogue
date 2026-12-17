@@ -34,11 +34,11 @@
 <script id="borderData" type="application/json"></script>
 <dialog id="imports" aria-labelledby="importtitle">
 <div class="flex"><h3 id="importtitle">本地语言、字体与编排</h3><button data-close class="push">关闭</button></div>
-<p>选择 <b>lang_cn.json</b> 即可对照原文。也可以同时选择 <b>.utfont</b> 字体包，或把两个文件一起拖进网页。</p>
+<p>选择 <b>lang_cn.json</b> 即可对照原文。已配备中文点阵字体，可另选 <b>.utfont</b> 替换。</p>
 <label id="dropbox">选择本地文件<input type="file" multiple id="langfiles" accept=".json,.utfont"></label>
 <p class="sub">只在当前页面处理，刷新后清除。英日原文和 Key 始终保留。</p>
 <section><b>中文对照</b><div class="flex"><span id="langdesc"></span><button class="push" id="unlang">移除</button></div></section>
-<section><b>中文对话字体</b><div class="flex"><span id="fontdesc"></span><button class="push" id="unfont">移除</button></div></section>
+<section><b>中文对话字体</b><div class="flex"><span id="fontdesc"></span><button class="push" id="defaultFont">恢复内置字体</button><button id="unfont">使用 Zpix</button></div></section>
 <section id="fontprefs" hidden><label><input type="checkbox" id="drui"> 界面中文使用 DR 点阵字体</label><br><label><input type="checkbox" id="drbox" checked> 中文对白跟随游戏指定的字体</label></section>
 <section><b>核对台编排</b> <label><input type="checkbox" id="followReview" checked> 自动同步本机核对台</label><div class="flex wrap"><span id="storyState">未载入编排</span><button id="unStory" class="push" disabled>移除手动编排</button></div><input type="file" id="storyFile" accept=".json" aria-label="导入核对台编排"><small>同一浏览器、同一来源下自动读取已保存的标注和编排。跨浏览器可手动导入编排。</small></section>
 <p id="loadmsg" role="status"></p>
@@ -77,6 +77,7 @@
 <script>
 (async()=>{
 'use strict';
+const bundledRequest=fetch('./UT-CN-DR3-9fc400ba3b8f.utfont').then(r=>r.ok?r.blob():null).catch(()=>null);
 const [themeA,themeB,recordText]=await Promise.all(["appearance-a-9419f1fcb173.bin", "appearance-b-15275fea6db3.bin", "dialogue-6afe094dd47c.bin"].map(async url=>{
  const response=await fetch(url);
  if(!response.ok)throw Error(url);
@@ -84,7 +85,7 @@ const [themeA,themeB,recordText]=await Promise.all(["appearance-a-9419f1fcb173.b
 }));
 document.querySelector('style').textContent=themeA+themeB;
 for(const [id,body] of Object.entries(JSON.parse(recordText)))document.getElementById(id).textContent=body;
-document.getElementById('preparing').remove();
+
 'use strict';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),num=x=>x.toLocaleString('en-US');
 const [digest,sources,sequences,data]=JSON.parse($('payload').textContent),byK=new Map;
@@ -2360,7 +2361,28 @@ const updateBorder=(()=>{
 })();
 
 if(typeof initPlatforms==='function')initPlatforms();
-setupStories();results=activeRows;restore();sync(false);
+setupStories();results=activeRows;
+let builtinCN;
+async function useBuiltin(){
+ const button=$('defaultFont');
+ button.disabled=true;
+ try{
+  if(!builtinCN){
+   const data=await bundledRequest||await (await fetch('./UT-CN-DR3-9fc400ba3b8f.utfont')).blob();
+   builtinCN=await openPack(new File([data],'内置中文点阵字体'))
+  }
+  installPack(builtinCN);
+  importState();
+  $('loadmsg').textContent='已启用内置中文点阵字体。'
+ }catch{
+  $('loadmsg').textContent='字库加载失败，请重试。'
+  if(!installed)$('fontdesc').textContent='暂用 Zpix，可点击恢复内置字体重试。'
+ }finally{button.disabled=false}
+}
+$('defaultFont').onclick=async()=>{await useBuiltin();display()};
+await useBuiltin();
+document.getElementById('preparing').remove();
+restore();sync(false);
 
 })().catch(err=>{
  console.error(err);

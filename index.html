@@ -1,17 +1,17 @@
 <!doctype html>
-<html data-release="ff2e7782c4036624521bfa03e4814aef9288e7dc07d9a1790a527c9bfe70a994" lang="zh-CN">
+<html data-release="3d9c0da9d5ad9c27fc7cf5f99645205ac4edff764bb36d20b079f9f8c1cfecde" lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src 'self' file: data:; font-src data:; style-src 'self' 'unsafe-inline' file:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>UNDERTALE DIALOGUE ECHO ARCHIVE</title>
+<title>UNDERTALE ECHO DIALOGUE</title>
 <style></style><link rel="stylesheet" href="./wiki.css">
 <div id="preparing" role="status" style="position:fixed;inset:0;z-index:99999;display:grid;place-content:center;background:#080808;color:white;font:16px sans-serif">正在载入对白资料库…</div><header><div class="mast">
-<h1><button id="home" title="返回首页"><svg viewBox="0 0 11 10" aria-hidden="true"><path fill="#ff222d" d="M1 0h3v1h1v1h1V1h1V0h3v1h1v4h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V1h1Z"/></svg><span>UNDERTALE <span>DIALOGUE ECHO ARCHIVE</span></span></button></h1>
+<h1><button id="home" title="返回首页"><svg viewBox="0 0 11 10" aria-hidden="true"><path fill="#ff222d" d="M1 0h3v1h1v1h1V1h1V0h3v1h1v4h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V1h1Z"/></svg><span>UNDERTALE <span>ECHO DIALOGUE</span></span></button></h1>
 <button id="readerOpen" aria-haspopup="dialog">分类</button>
 <button id="platformOpen" aria-pressed="false">主机版</button><form id="lookup" role="search">
 <input id="q" type="search" placeholder="搜索对白、Key 或房间" autocomplete="off" aria-label="全文检索">
 <button aria-label="显示搜索结果" title="搜索"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 6 6"/></svg></button>
 </form>
-<button id="load"><svg viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 12v5h16v-5"/></svg><span>数据管理</span></button>
+<button id="load" aria-label="汉化导入与工作簿管理" title="汉化导入与工作簿管理" aria-haspopup="dialog"><svg viewBox="0 0 20 20"><path d="M10 1v12m-5-5 5 5 5-5M2 12v5h16v-5"/></svg><span>汉化导入</span></button>
 <button id="borderOpen" aria-label="边框设置" title="边框设置" aria-haspopup="dialog"><svg viewBox="0 0 20 20"><rect x="1" y="3" width="18" height="14" rx="1"/><path d="M5 6h10v8H5z"/></svg><span>边框</span></button>
 <button id="help" aria-label="使用说明" title="使用说明"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.4"/><path d="M7 7a3 3 0 1 1 5 2.3c-1.4.9-2 1-2 2.9M10 14.2v1.5"/></svg></button>
 </div></header>
@@ -33,26 +33,23 @@
 </dialog>
 <script id="borderData" type="application/json"></script>
 <dialog id="imports" aria-labelledby="importtitle">
-<div class="flex"><h3 id="importtitle">数据管理</h3><button data-close id="doneimport" class="push">返回对白</button></div>
-<section id="bookTools"><b>本体工作簿 · .xlsx</b><div class="sub" id="bookOverview"></div><p class="sub" id="bookScope" hidden>导入和导出包含全部主机平台，与本体分开保存。平台和源码行号仅供查阅。</p>
+<div class="flex"><h3 id="importtitle">工作簿与汉化</h3><button data-close id="doneimport" class="push">返回对白</button></div>
+<section id="translations"><b>汉化对照</b>
+<p id="langGuide">选择或拖入汉化 JSON 文件，如 <code>lang_cn.json</code> 或汉化后的 <code>lang_en.json</code>。ZIP 压缩包请先解压。<br>同时导入两份译文，即可与英日原文一起对照。</p>
+<label id="dropbox">选择汉化文件（.json）<input type="file" multiple id="langfiles" aria-describedby="langGuide langPrivacy" accept=".json"></label>
+<div class="flex langSlot"><span id="langdesc"></span><button class="push" id="unlang">移除</button></div>
+<div class="flex langSlot"><span id="langdescB"></span><button class="push" id="unlangB">移除</button></div>
+<p id="langPrivacy">汉化文件只在本页读取，刷新后需重新导入。</p>
+<p id="loadmsg" role="status"></p>
+</section>
+<section id="bookTools"><b>本体工作簿 · .xlsx</b><div class="sub" id="bookOverview"></div><p class="sub" id="bookScope" hidden>含全部主机平台</p>
 <div class="flex wrap"><button id="exportBook">导出工作簿</button><button id="chooseBook">导入工作簿</button><button class="push" id="resetBook">恢复内置</button></div>
 <input hidden type="file" id="bookFile" accept=".xlsx"><div class="flex wrap"><span id="bookStatus" role="status"></span><button id="applyBook" hidden>确认应用</button></div>
-<details><summary>编辑说明与导出选项</summary>
-<p><b>全文本</b>　B–F 列编辑地点、说话人、属性和对话类型，Y–AC 列编辑路线、条件与备注等。英日原文和 Key 只读。</p>
-<p><b>剧情编排</b>　A 列写组名，B–D 列留空沿用上行，填「—」退出该级。E 列填 Key，多引用时在 J 列填全文本的引用编号，M 列填条件。</p>
-<p><b>剧情目录</b>　可改组名、地点、人物、类型和路线，多值用顿号分隔。新增组只需填写编排，删除组时同步删除目录行。请保留隐藏列，重新导入并导出可更新汇总。</p>
-<label class="bookRaw"><input type="checkbox" id="rawBook"> 导出时附带原始消息串</label>
-<p class="sub">修改过的原始串会作为剧情组导入。工作簿保存在当前浏览器。</p>
-</details></section>
-<p>选择 <b>lang_cn.json</b> 即可对照原文。已配备中文点阵字体，可另选 <b>.utfont</b> 替换。</p>
-<label id="dropbox">选择汉化或字体文件<input type="file" multiple id="langfiles" accept=".json,.utfont"></label>
-<p class="sub">语言与字体只在当前页面处理，刷新后清除。英日原文和 Key 始终保留。</p>
-<section><b>中文对照</b><div class="flex"><span id="langdesc"></span><button class="push" id="unlang">移除</button></div></section>
-<section><b>中文对话字体</b><div class="flex"><span id="fontdesc"></span><button class="push" id="defaultFont">恢复内置字体</button><button id="unfont">使用 Zpix</button></div></section>
+<label class="bookRaw"><input type="checkbox" id="rawBook"> 导出时包含原始消息串</label>
+</section>
+<div hidden><span id="fontdesc"></span><button id="unfont">移除</button>
 <section id="fontprefs" hidden><label><input type="checkbox" id="drui"> 界面中文使用 DR 点阵字体</label><br><label><input type="checkbox" id="drbox" checked> 中文对白跟随游戏指定的字体</label></section>
-<p id="loadmsg" role="status"></p>
-</dialog>
-
+</div></dialog>
 <main>
 <nav><div class="tools"><div class="flex"><h3>对白列表</h3><select hidden id="pfScope" aria-label="筛选主机平台"></select>
 <button id="filter">筛选</button></div>
@@ -64,9 +61,9 @@
 <dialog id="readerPicker" aria-labelledby="readerTitle">
 <div class="flex readerHead"><h3 id="readerTitle">对白分类</h3><button class="push" data-close>返回</button></div>
 <details id="catalogBox"><summary>剧情目录</summary>
-<input id="catalogSearch" type="search" aria-label="搜索剧情组" placeholder="搜索组名、地点、人物、类型或路线">
-<p class="sub">按整组筛选。共同发言人须在同一分支或公共段有发言。点击组名跳到匹配对白。</p>
-<div id="catalogFilters"></div><div class="flex"><span id="catalogCount"></span><button id="catalogReset" class="push">清空目录筛选</button></div><div id="catalogRows"></div></details>
+<div class="catalogQuery"><input id="catalogSearch" type="search" aria-label="搜索剧情组" placeholder="搜索组名、地点、人物、类型或路线"><button id="catalogToggle" aria-controls="catalogOptions" aria-expanded="false">筛选</button></div>
+<div id="catalogOptions" hidden><p class="sub">按整组筛选。共同发言人须在同一分支或公共段有发言。点击组名跳到匹配对白。</p>
+<div id="catalogFilters"></div><div class="flex"><span id="catalogCount"></span><button id="catalogReset" class="push">清空目录筛选</button></div></div><div id="catalogRows"></div></details>
 <div id="lineFilters">
 <div id="facetTabs" class="flex wrap"></div>
 <input id="facetQuery" type="search" aria-label="查找当前分类">
@@ -80,11 +77,11 @@
 <dialog id="guide"><div class="flex"><h3>UNDERTALE · 本体索引</h3><button class="push" data-close>关闭</button></div>
 <p>搜索英日原文、Key 或房间名。打开「分类」可按人物、地点和对话属性筛选。同类多选匹配任一项，不同类别须匹配同一条对白。</p>
 <p>在「剧情目录」中可查找整段对话，选两位发言人时只匹配同一分支或公共段。原始消息串按程序写入顺序显示，部分演出可能与实机不同。</p>
-<p>「数据管理」可导入本地汉化、字体或 .xlsx 工作簿。汉化和字体刷新后清除，工作簿保存在当前浏览器。原始程序信息可在对白下方展开。</p></dialog>
+<p>「汉化导入」可切换工作簿或对比两份汉化。汉化刷新后清除，工作簿保存在当前浏览器。原始程序信息可在对白下方展开。</p></dialog>
 <div id="toast" hidden role="status"></div>
 <script id="pixels" type="application/json"></script>
 <script id="platformData" type="application/json"></script>
-<script id="published" type="application/json"></script><script id="astra" type="application/json"></script><script id="sheetData" type="application/json"></script><script type="text/javascript">/*!
+<script id="astra" type="application/json"></script><script id="sheetData" type="application/json"></script><script type="text/javascript">/*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
 <http://stuartk.com/jszip>
@@ -101,7 +98,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 (async()=>{
 'use strict';
 const bundledRequest=fetch('./UT-CN-DR3-9fc400ba3b8f.utfont').then(r=>r.ok?r.blob():null).catch(()=>null);
-const [themeA,themeB,recordText]=await Promise.all(["appearance-a-9419f1fcb173.bin", "appearance-b-15275fea6db3.bin", "dialogue-fed69d988786.bin"].map(async url=>{
+const [themeA,themeB,recordText]=await Promise.all(["appearance-a-541f63d8ab38.bin", "appearance-b-d2562d8e2f58.bin", "dialogue-10499a5fdc7e.bin"].map(async url=>{
  const response=await fetch(url);
  if(!response.ok)throw Error(url);
  return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text()
@@ -214,7 +211,7 @@ const titles=['自动字体','常规','Sans','Papyrus','Plain','Wingdings'];
 let showSettings=false;
 function markupBox(r){
  const unit=(id,t)=>'<div class="unit '+id+'"><div class="flex"><span class="label">'+t+'</span>'+(r[id]==null?'<span>本条无译文</span>':'')+'</div><div class="scrollbox"><canvas role="img" class="ut" id="ut-'+id+'" aria-label="'+esc(r[id]??'本条无译文')+'"></canvas></div></div>';
- return '<section class="utview"><div class="flex wrap options">'+languageBar()+'<button class="switch on push" id="box">对话框</button><button class="switch" id="pretty">阅读</button><button class="switch" id="raw">原始格式</button></div><div class="pair" id="pair">'+visibleLang().map(id=>unit(id,id.toUpperCase())).join('')+'</div><div class="flex wrap adjust"><button id="playbox">重播</button><button id="fullbox">显示全文</button><label><input type="checkbox" id="autobox" '+(autoplay?'checked':'')+'> 逐字播放</label><select aria-label="播放速度" title="播放速度" id="boxrate">'+[0.5,1,2,4].map(v=>'<option value="'+v+'" '+(rate===v?'selected':'')+'>'+v+'×</option>').join('')+'</select><button id="settingsToggle" aria-controls="boxSettings" aria-expanded="'+showSettings+'">显示设置</button></div><div class="flex wrap adjust" id="boxSettings" '+(showSettings?'':'hidden')+'><select aria-label="对照布局" title="对照布局" id="boxlayout">'+['auto','wide','stack'].map((v,i)=>'<option value="'+v+'" '+(layoutMode===v?'selected':'')+'>'+['自动布局','左右对照','上下对照'][i]+'</option>').join('')+'</select><select aria-label="对话框字体" id="boxfont">'+manual.map((v,k)=>'<option value="'+v+'" '+(fontPick===v?'selected':'')+'>'+titles[k]+'</option>').join('')+'</select><label><input type="checkbox" id="portraits" '+(showFace?'checked':'')+'> 头像</label><label title="优先使用整数倍屏幕像素，空间不足一倍时按列宽绘制"><input type="checkbox" id="wholePixels" '+(integerPixels?'checked':'')+'> 整倍像素</label></div></section>'
+ return '<section class="utview"><div class="flex wrap options">'+languageBar()+'<button class="switch on push" id="box">对话框</button><button class="switch" id="pretty">阅读</button><button class="switch" id="raw">原始格式</button></div><div class="pair" id="pair">'+visibleLang().map(id=>unit(id,id.startsWith('cn')?fileLabel(id):langLabel(id))).join('')+'</div><div class="flex wrap adjust"><button id="playbox">重播</button><button id="fullbox">显示全文</button><label class="autoToggle" title="逐字播放"><input type="checkbox" aria-label="逐字播放" id="autobox" '+(autoplay?'checked':'')+'><span>逐字播放</span></label><select aria-label="播放速度" title="播放速度" id="boxrate">'+[0.5,1,2,4].map(v=>'<option value="'+v+'" '+(rate===v?'selected':'')+'>'+v+'×</option>').join('')+'</select><button id="settingsToggle" aria-controls="boxSettings" aria-expanded="'+showSettings+'">显示设置</button></div><div class="flex wrap adjust" id="boxSettings" '+(showSettings?'':'hidden')+'><select aria-label="对照布局" title="对照布局" id="boxlayout">'+['auto','wide','stack'].map((v,i)=>'<option value="'+v+'" '+(layoutMode===v?'selected':'')+'>'+['自动布局','左右对照','上下对照'][i]+'</option>').join('')+'</select><select aria-label="对话框字体" id="boxfont">'+manual.map((v,k)=>'<option value="'+v+'" '+(fontPick===v?'selected':'')+'>'+titles[k]+'</option>').join('')+'</select><label><input type="checkbox" id="portraits" '+(showFace?'checked':'')+'> 头像</label><label title="优先使用整数倍屏幕像素，空间不足一倍时按列宽绘制"><input type="checkbox" id="wholePixels" '+(integerPixels?'checked':'')+'> 整倍像素</label></div></section>'
 }
 function calcBox(r,ref,ja,limit=Infinity,frameSpec=null){
  const cn=ja==='cn',mode=displayMode(r,ref),rawText=writerText(r,ja);
@@ -442,32 +439,60 @@ function offsetFor(g,tick,still){
  return [Math.cos(a)*radius,-Math.sin(a)*radius]
 }
 
-let translation=null,installed=null,showLang='all';
+let translationB=null,translation=null,installed=null,showLang='all';
 const cnIds=[1,2,4,8,9],namesCN=['大字','常规','Plain','Sans','Papyrus'];
 const forms={all:['en','ja','cn'],en_cn:['en','cn'],ja_cn:['ja','cn'],cn:['cn'],orig:['en','ja']};
 const captions={all:'英日中对照',en_cn:'英中对照',ja_cn:'日中对照',cn:'中文',orig:'英日对照'};
 const visibleLang=()=>translation?forms[showLang]:forms.orig;
 const cnClean=v=>v.replace(/\\(?:[FEMz>]\d|[TS].|[RYWGOPXBpLC*])|\^[1-9]/g,'').replace(/\^0/g,'^').replace(/\/[%!*^0-9 ]*$|%+$/,'').replaceAll('&','\n').replace(/^ +/gm,'').trim();
-function cnLine(r){return !translation||showLang==='orig'?'':'<span class="cnline">'+esc(r.cn==null?'本条无译文':raw&&!boxMode?r.cn:r.readCN||'〔空白〕')+'</span>'}
+function langLabel(id){
+ if(id!=='cn'&&id!=='cn2')return id.toUpperCase();
+ const name=(id==='cn2'?translationB:translation)?.name||'CN';
+ return translationB&&translation.name===translationB.name?(id==='cn'?'① ':'② ')+name:name
+}
+function fileLabel(id){
+ const text=esc(langLabel(id));
+ return '<span class="fileLabel" title="'+text+'">'+text+'</span>'
+}
+function fourColumns(width){
+ return layoutMode==='stack'?1:layoutMode==='wide'||width>=1200?4:width>=590?2:1
+}
+function cnText(r,id,raw){
+ return r[id]==null?'本条无译文':raw?r[id]:id==='cn2'?r.readB:r.readCN
+}
 function languageBar(){
  if(!translation)return '<strong>英日对照</strong>';
- return '<select id="compare" aria-label="对照语言">'+Object.keys(forms).map(k=>'<option value="'+k+'" '+(showLang===k?'selected':'')+'>'+captions[k]+'</option>').join('')+'</select>'
+ return '<select id="compare" aria-label="对照语言">'+Object.keys(forms).map(k=>'<option value="'+k+'" '+(showLang===k?'selected':'')+'>'+esc(captions[k])+'</option>').join('')+'</select>'
 }
 function reading(r){
- return visibleLang().map(id=>id==='en'?lang('en',raw&&!r.en&&r.altEN?'EN · 见 163':'EN',r.en||(!raw&&r.altEN)||''):id==='ja'?lang('jp',raw&&!r.ja&&r.altJA?'JA · 见 163a / 163b':'JA',r.ja||(!raw&&r.altJA)||''):'<div class="lang zh"><div class="label">CN</div><p>'+esc(r.cn==null?'本条无译文':(raw?r.cn:r.readCN))+'</p></div>').join('')
+ return visibleLang().map(id=>id==='en'?lang('en',raw&&!r.en&&r.altEN?'EN · 见 163':'EN',r.en||(!raw&&r.altEN)||''):id==='ja'?lang('jp',raw&&!r.ja&&r.altJA?'JA · 见 163a / 163b':'JA',r.ja||(!raw&&r.altJA)||''):'<div class="lang zh"><div class="label">'+fileLabel(id)+'</div><p>'+esc(cnText(r,id,raw))+'</p></div>').join('')
 }
 const narrowSearch=matchMedia('(max-width:1020px)');
 function updateSearchPrompt(){
  $('q').placeholder=narrowSearch.matches?'搜对白或 Key':translation?'搜中文、原文、Key 或房间':'搜对白、人物、地点或剧情组'
 }
-function setLanguage(item){
- translation=item;showLang='all';
+function setLanguage(item,second=null){
+ translationB=second;
+ const extra={four:['en','ja','cn','cn2'],ab:['cn','cn2'],en_ab:['en','cn','cn2'],ja_ab:['ja','cn','cn2'],b:['cn2'],orig_b:['en','ja','cn2']};
+ translation=item;
+ const names={four:'四份对照'};
+ for(const k of Object.keys(extra)){
+  if(second){forms[k]=extra[k];captions[k]=names[k]}else{delete forms[k];delete captions[k]}
+ }
+ for(const k of Object.keys(forms)){
+  if(k!=='four')captions[k]=forms[k].map(langLabel).join(' / ')
+ }
+ showLang=second?'four':'all';
  storyLang='auto';
  for(const r of rows){
   r.cn=item?.values.get(r.k);
   r.playCN=(r.cn??'').replace(/([^\x00-\x7f]) /g,'$1').replace(/\r/g,'');
   r.readCN=cnClean(r.playCN);
+  r.cn2=second?.values.get(r.k);
+  r.playB=(r.cn2??'').replace(/([^\x00-\x7f]) /g,'$1').replace(/\r/g,'');
+  r.readB=cnClean(r.playB);
   r.cnIndex=r.cn==null?'':norm(r.cn+'\n'+r.readCN+'\n'+r.readCN.replace(/\s/g,''))
+  if(r.cn2!=null)r.cnIndex+='\n'+norm(r.cn2+'\n'+r.readB+'\n'+r.readB.replace(/\s/g,''))
  }
  updateSearchPrompt()
 }
@@ -534,12 +559,17 @@ function applyFontPreferences(){
 }
 $('drui').onchange=$('drbox').onchange=()=>{applyFontPreferences();importState();display()};
 function importState(){
- const matched=translation?activeRows.filter(r=>translation.values.has(r.k)).length:0;
- $('langdesc').textContent=translation?translation.name+'\n当前范围匹配 '+num(matched)+' / '+num(activeRows.length)+' · 缺少 '+num(activeRows.length-matched)+' · 额外 '+num(translation.extra):'尚未导入，当前显示英日原文';
- $('fontdesc').textContent=installed?installed.name+'\n'+(installed.dr?'DR 常规、Plain、Sans、大字 · UT Papyrus 与补字':'常规 · Plain · Sans · Papyrus · 大字'):'Zpix · 导入字体包可跟随游戏指定的字体';
- $('unlang').disabled=!translation;$('unfont').disabled=!installed;
- $('load').title='管理工作簿、汉化与字体';
- $('load').classList.toggle('active',!!(translation||installed))
+ for(const [suffix,item] of [['',translation],['B',translationB]]){
+  const node=$('langdesc'+suffix);
+  node.parentElement.hidden=!item;
+  if(item){
+   const name=langLabel(suffix?'cn2':'cn');
+   $('unlang'+suffix).setAttribute('aria-label','移除 '+name);
+   node.textContent=name+'　'+num(activeRows.filter(r=>item.values.has(r.k)).length)+' / '+num(activeRows.length)
+  }
+ }
+ $('load').title='汉化导入与工作簿管理';
+ $('load').classList.toggle('active',!!translation)
 }
 function refreshLang(){
  importState();
@@ -551,20 +581,23 @@ async function importFiles(files){
  if(loadBusy||!files.length)return;
  if(!$('imports').open)$('imports').showModal();
  const items=Array.from(files),json=items.filter(f=>/\.json$/i.test(f.name)),pack=items.find(f=>/\.utfont$/i.test(f.name));
- const language=json.find(f=>/^lang_(?:cn|zh(?:[-_]hans)?|zh[-_]cn)\.json$/i.test(f.name))||(json.length===1?json[0]:null);
  const msg=$('loadmsg');msg.textContent='正在读取…';loadBusy=true;
  try{
-  if(!pack&&!language)throw Error('请选择 lang_cn.json 或 .utfont 字体包。');
-  const next=language?await openLang(language):null,face=pack?await openPack(pack):null;
-  if(next)setLanguage(next);if(face)installPack(face);
-  refreshLang();
-  msg.textContent=translation?'已载入。可搜索中文或切换对照语言。':'字库准备好了，请继续选择 lang_cn.json。'
+  if(json.length>2)throw Error('一次最多选择两份汉化。');
+  if(!pack&&!json.length)throw Error('请选择 JSON 汉化文件。');
+  if(json.length===1&&translationB)throw Error('请先移除要替换的汉化，或同时选择两份新文件。');
+  const next=await Promise.all(json.map(openLang)),face=pack?await openPack(pack):null;
+  if(next.length===2)setLanguage(...next);
+  else if(next.length)setLanguage(translation||next[0],translation?next[0]:null);
+  if(face)installPack(face);
+  refreshLang();msg.textContent=''
  }catch(e){msg.textContent=e instanceof SyntaxError?'JSON 格式有误，请选择完整的 UTF-8 文件。':e.message||'文件读取失败，已保留当前内容。'}
  finally{loadBusy=false;$('langfiles').value=''}
 }
 $('langfiles').onchange=e=>importFiles(e.target.files);
 $('load').onclick=()=>{importState();$('loadmsg').textContent='';$('imports').showModal()};
-$('unlang').onclick=()=>{setLanguage(null);$('loadmsg').textContent='已移除中文对照。';refreshLang()};
+$('unlang').onclick=()=>{setLanguage(translationB);$('loadmsg').textContent='';refreshLang()};
+$('unlangB').onclick=()=>{setLanguage(translation);$('loadmsg').textContent='';refreshLang()};
 $('unfont').onclick=()=>{installPack(null);$('loadmsg').textContent='中文恢复为 Zpix。';refreshLang()};
 window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
 window.addEventListener('drop',e=>{
@@ -682,7 +715,11 @@ async function prepareBox(id,writer,canvas=$('ut-'+id)){
  return {reset,paint,fontName}
 }
 function boxSet(r,ref,langs){
- const writers=langs.map(id=>new Writer(r,ref,id==='cn'?'cn':id==='ja')),layouts=writers.map(w=>w.spec);
+ const writers=langs.map(id=>{
+  if(id!=='cn2')return new Writer(r,ref,id==='cn'?'cn':id==='ja');
+  const alternate=v=>({...v,cn:v.cn2,playCN:v.playB});
+  return new Writer({...alternate(r),pieces:r.pieces?.map(alternate)},ref,'cn')
+ }),layouts=writers.map(w=>w.spec);
  if(layouts.some(l=>l.panel!==layouts[0].panel)){
   for(const l of layouts){
    if(l.panel===38)continue;
@@ -700,7 +737,7 @@ async function mountBox(r){
   context.add(new Option('地图使用','map'));context.add(new Option('战斗使用','battle'));
   context.value=itemBattle?'battle':'map';
   context.onchange=()=>{itemBattle=context.value==='battle';display()};
-  $('settingsToggle').before(context)
+  $('boxSettings').prepend(context)
  }
  $('settingsToggle').onclick=()=>{
   showSettings=!showSettings;
@@ -722,13 +759,13 @@ async function mountBox(r){
   if(!pair.isConnected||!pair.clientWidth||views.length!==writers.length)return;
   const ratio=window.devicePixelRatio||1;
   const total=writers.length,unit=Math.max(320,w);
-  const triple=total===3&&layoutMode!=='stack'&&matchMedia('(min-width:761px)').matches;
+  const triple=total===3&&pair.clientWidth>=600&&layoutMode!=='stack'&&matchMedia('(min-width:761px)').matches;
   pair.classList.toggle('fitThree',triple);
   const css=getComputedStyle(pair),space=pair.getBoundingClientRect().width-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
   const gap=triple?columnGap(space):panel?15:20;
   pair.style.columnGap=gap+'px';
-  const compact=compactPair(total);
-  const columns=layoutMode==='stack'?1:layoutMode==='wide'||triple||compact?total:Math.min(total,Math.max(1,Math.floor((space+gap)/(unit+gap))));
+  const compact=space>=440&&compactPair(total);
+  const columns=total===4?fourColumns(space):layoutMode==='stack'?1:layoutMode==='wide'||triple||compact?total:Math.min(total,Math.max(1,Math.floor((space+gap)/(unit+gap))));
   const room=previewRoom(space,columns,gap);
   pair.style.justifyContent=compact?'center':'';
   pair.style.gridTemplateColumns=compact?'repeat(2,'+room+'px)':'repeat('+columns+',minmax(0,1fr))';
@@ -772,7 +809,7 @@ async function mountBox(r){
  try{views=await Promise.all(writers.map((l,i)=>prepareBox(langs[i],l)))}
  catch(e){if(pair.isConnected)tell('字形加载失败，可切换到原始格式');return}
  if(!pair.isConnected)return;
- $('previewFonts').textContent=views.map((view,i)=>langs[i].toUpperCase()+' '+view.fontName).join(' · ');
+ $('previewFonts').textContent=views.map((view,i)=>langLabel(langs[i])+' '+view.fontName).join(' · ');
  play.onclick=()=>{if(playing&&!done()){stop();controls()}else start()};
  full.onclick=finish;
  $('autobox').onchange=e=>{autoplay=e.target.checked;if(autoplay)start();else finish()};
@@ -844,9 +881,9 @@ function refreshLayout(){
 let groupMode='story',storyLang='auto',disposeGroup=()=>{},fitGroup=()=>{};
 function groupMarkup(g,i){
  return '<section id="sequence"><div id="context" class="flex bar wrap"><h3>原始消息串</h3><span class="sub">'+(i+1)+' / '+g.length+'</span>'+
- '<div class="flex groupModes"><button id="storyMode">对话串</button><button id="listMode">文字</button></div>'+
- '<select id="storyLang" aria-label="对话串语言"><option value="auto">跟随上方语言</option><option value="orig">英 / 日</option>'+(translation?'<option value="all">英 / 日 / 中</option><option value="en_cn">英 / 中</option><option value="ja_cn">日 / 中</option><option value="cn">中文</option>':'')+'<option value="en">English</option><option value="ja">日本語</option></select>'+
- '<div id="storyPan" class="flex" hidden><button id="leftStory" aria-label="向左查看语言">◀</button><button id="rightStory" aria-label="向右查看语言">▶</button></div>'+
+ '<div class="readingTools flex wrap"><div class="flex groupModes"><button id="storyMode">对话串</button><button id="listMode">文字</button></div>'+
+ '<select id="storyLang" aria-label="对话串语言"><option value="auto">跟随上方语言</option><option value="orig">英 / 日</option>'+(translation?Object.keys(forms).filter(k=>k!=='orig').map(k=>'<option value="'+k+'">'+esc(captions[k])+'</option>').join(''):'')+'<option value="en">English</option><option value="ja">日本語</option></select>'+
+ '<div id="storyPan" class="flex" hidden><button id="leftStory" aria-label="向左查看语言">◀</button><button id="rightStory" aria-label="向右查看语言">▶</button></div></div>'+
  '<div class="flex push groupNav"><button id="beforeLine" '+(!i?'disabled':'')+'>上一句</button><button id="hereLine">当前句</button><button id="afterLine" '+(i===g.length-1?'disabled':'')+'>下一句</button></div></div>'+
  '<div id="groupRows"></div></section>'
 }
@@ -867,7 +904,7 @@ function mountGroup(g,i){
    $('context').append(select)
   }
   const heading=$('context').querySelector('h3');
-  heading.textContent=diff.title;
+  heading.textContent=at.platform?compactGroupTitle(diff.title,at.platform):diff.title;
   if(choices.length>1){
    const select=$('context').querySelector('select[aria-label="切换剧情组"]');
    heading.replaceChildren(select)
@@ -897,8 +934,8 @@ function mountGroup(g,i){
  const area=$('groupRows'),picker=$('storyLang');
  picker.value=storyLang;
  const shortcut=document.createElement('button');
- shortcut.className='link';shortcut.textContent=diff?'剧情组 ↓':'消息串 ↓';shortcut.title='在消息串中定位当前句';shortcut.id='goGroup';
- $('copyTitle').before(shortcut);
+ shortcut.className='link';shortcut.innerHTML='<span>'+(diff?'剧情组':'消息串')+'</span> ↓';shortcut.setAttribute('aria-label',diff?'跳到剧情组':'跳到消息串');shortcut.title='在消息串中定位当前句';shortcut.id='goGroup';
+ $('sceneLead').querySelector('.leadTitle').append(shortcut);
  const top=()=>$('sequence').scrollIntoView({block:'start'});
  function current(){
   const active=area.querySelector('[aria-current]');
@@ -952,13 +989,12 @@ function mountGroup(g,i){
    const r=rows[pair[0]],slot=r.links[pair[1]]?.[4]??'—';
    const tag='<button '+(diff?'data-layout="'+esc(diff.title)+'" ':'')+jumpAttrs(pair)+' '+(j===i?'class="active" aria-current="true"':'')+' title="查看 '+esc(r.k)+'">';
    if(story){
-    return tag+'<span class="seqPair">'+langs.map(id=>'<span class="seqUnit"><span class="scrollbox"><canvas role="img" aria-label="'+id.toUpperCase()+' '+esc(r[id]??'本条无译文')+'"></canvas>'+(r[id]==null?'<span class="noLine">本句无中文译文</span>':'')+'</span></span>').join('')+'</span></button>'
+    return tag+'<span class="seqPair">'+langs.map(id=>'<span class="seqUnit">'+(translation?fileLabel(id):'')+'<span class="scrollbox"><canvas role="img" aria-label="'+esc(langLabel(id))+' '+esc(r[id]??'本条无译文')+'"></canvas>'+(r[id]==null?'<span class="noLine">本句无中文译文</span>':'')+'</span></span>').join('')+'</span></button>'
    }
-   const record=sheetRow(r,pair[1]);
-   const speaker=record?[record.speaker,record.attr].filter(Boolean).join(' · '):'';
+   const speaker=referenceTrail(r,pair[1],true);
    return tag+'<small>'+esc(diff?j+1:slot)+'</small><span>'+(speaker?'<span class="seqSpeaker">'+esc(speaker)+'</span>':'')+langs.map(id=>{
-    const t=id==='cn'?(r.cn==null?'本条无译文':raw&&!boxMode?r.cn:r.readCN):raw&&!boxMode?r[id]:clean(r[id]||(id==='ja'?r.altJA:r.altEN)||'');
-    return '<span class="seqText '+id+'">'+esc(t||'〔空白〕')+'</span>'
+    const t=id.startsWith('cn')?cnText(r,id,raw&&!boxMode):raw&&!boxMode?r[id]:clean(r[id]||(id==='ja'?r.altJA:r.altEN)||'');
+    return '<span class="seqText '+id+'">'+(translation?fileLabel(id):'')+esc(t||'〔空白〕')+'</span>'
    }).join('')+'</span></button>';
   });
   area.innerHTML=continuous?lines.map((line,n)=>diff.conditions?.[n]?'<div class="branchCondition">'+esc(diff.conditions[n])+'</div>'+line:line).join(''):diff?branchRows(diff,lines,i):lines.join('');
@@ -1010,9 +1046,10 @@ function watchGroup(area,g,langs){
   const width=area.getBoundingClientRect().width,fitAcross=matchMedia('(min-width:761px)').matches||width>=total*288+16*(total-1);
   const ideal=Math.max(576,...Array.from(sets.values(),set=>Math.min(set.w*2,640)));
   const gap=fitAcross?columnGap(width):36;
-  const room=Math.min(ideal,fitAcross?previewRoom(width,total,gap):width);
+  const cols=total===4?fourColumns(width):total;
+  const room=Math.min(ideal,total===4||fitAcross?previewRoom(width,cols,gap):width);
   stride=room+gap;
-  area.style.setProperty('--cols',total);
+  area.style.setProperty('--cols',cols);
   area.style.setProperty('--track',room+'px');
   area.style.setProperty('--gutter',gap+'px');
   for(const set of sets.values()){
@@ -1057,10 +1094,20 @@ function watchGroup(area,g,langs){
  }
 }
 
+function compactGroupTitle(title,pf){
+ if(!pf)return title;
+ const parts=title.split(' · ');
+ if(parts.length>1&&parts[0]===pf.label)parts.shift();
+ for(const token of pf.topic.split(' · ')){
+  if(parts.length<2||parts[0]!==token)break;
+  parts.shift()
+ }
+ return parts.join(' · ')
+}
 function platformTitle(r){
- const pf=r.platform;
- return '<div class="pfTitle">'+esc(pf.label+' · '+pf.topic)+
-   (pf.related?'　英日分句对应 '+pf.related.filter(t=>t!==r).map(t=>'<button data-id="'+t.idx+'">'+esc(t.k)+'</button>').join(''):'')+'</div>'
+ const related=r.platform.related;
+ if(!related)return '';
+ return '<div class="pfTitle">英日分句对应　'+related.filter(t=>t!==r).map(t=>'<button data-id="'+t.idx+'">'+esc(t.k)+'</button>').join('')+'</div>'
 }
 function platformChoices(r){
  const pf=r.platform;
@@ -1162,7 +1209,7 @@ function fillFacets(codes){
 }
 fillFacets([...byCode.values()]);
 const val=k=>filters[k]||'';
-let words=[];
+let words=[],searchAliases=new Map();
 function match(src,r,j){
  return Object.entries(filters).every(([k,v])=>{
   if(k==='key')return r.k===v;
@@ -1181,12 +1228,12 @@ function match(src,r,j){
  })
 }
 function indicesFor(r,stop=false,skipReader=false){
- const other=words.filter(w=>storyRooms.resolve(w)||(!r.text.includes(w)&&!r.cnIndex?.includes(w)));
- const aliases=other.map(w=>storyRooms.resolve(w));
+ const other=words.filter(w=>searchAliases.has(w)||(!r.text.includes(w)&&!r.cnIndex?.includes(w)));
+
  const program=other.length||Object.keys(filters).length,found=[];
  for(let j=0;j<(r.links.length||1);j++){
   if(!skipReader&&readerOn&&!readerMatch(r,j))continue;
-  const src=refs[r.links[j]?.[0]],hit=s=>match(s,r,j)&&other.every((w,i)=>aliases[i]?readerRoomHit(r,j,aliases[i]):s?.text.includes(w)||bookIO.searchText(r,j).includes(w));
+  const src=refs[r.links[j]?.[0]],hit=s=>match(s,r,j)&&other.every(w=>searchAliases.has(w)?readerRoomHit(r,j,searchAliases.get(w)):s?.text.includes(w)||bookIO.searchText(r,j).includes(w));
   if(!program||hit(src)||objectHints(r,j).some(([s])=>hit(s))){found.push(j);if(stop)break}
  }
  return found
@@ -1195,6 +1242,7 @@ function findRef(r){return indicesFor(r,true)[0]??-1}
 
 function search(prefer){
  const term=norm($('q').value.trim());words=storyRooms.resolve(term)?[term]:term.split(' ').filter(Boolean);
+ searchAliases=new Map(words.map(w=>[w,storyRooms.resolve(w)]).filter(([,room])=>room));
  if(readerOn){
   readerMatches=new Map();
   for(const r of activeRows){const js=indicesFor(r);if(js.length)readerMatches.set(r,js)}
@@ -1213,13 +1261,23 @@ function search(prefer){
 }
 function resultPreview(r,j=null){
  const ref=j??(r===at?refIndex:r.links.length>1?Math.max(0,findRef(r)):0);
- const sheet=sheetRow(r,ref);
- const meta=sheet?[r.platform?.label,sheet.speaker,sheet.attr,sheet.area].filter(Boolean).join(' · '):'';
- const key=esc(r.k),split=r.k.lastIndexOf('_');
- const title=split>0?'<span>'+esc(r.k.slice(0,split))+'</span>'+esc(r.k.slice(split)):key;
- const text=lang=>esc((raw&&!boxMode?r[lang]:clean(r[lang]).replaceAll('\n',' '))||'〔空字符串〕');
- return '<button class="hit '+(r===at&&(j==null||refIndex===j)?'sel':'')+'" data-id="'+r.idx+'"'+(j==null?'':' data-ref="'+j+'"')+' title="'+key+'"><i>#'+(r.platform?.number||r.idx+1)+(j!=null&&r.links.length>1?' · '+(j+1):'')+'</i><em>'+title+'</em>'+(meta?'<span class="hitMeta">'+esc(meta)+'</span>':'')+
-  '<span class="line">'+text('en')+'</span><small>'+text('ja')+'</small>'+cnLine(r)+'</button>'
+ const meta=[referenceTrail(r,ref),r.platform?.label].filter(Boolean).join(' · ');
+ const key=esc(r.k);
+ const terms=[...new Set(words)].sort((a,b)=>b.length-a.length);
+ const highlight=terms.length?new RegExp(terms.map(t=>t.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')).join('|'),'giu'):null;
+ const snippets=['en','ja',...(translation&&showLang!=='orig'?(translationB?['cn','cn2']:['cn']):[])].map(lang=>{
+  const plain=lang==='cn2'?r.readB:lang==='cn'?r.readCN:clean(r[lang]||'');
+  const value=String(r[lang]==null?'本条无译文':raw&&!boxMode?r[lang]:plain).replace(/\s+/g,' ').trim()||'〔空字符串〕';
+  const index=highlight?value.search(highlight):-1;
+  const text=index>24&&value.length>38?'…'+value.slice(index-12):value;
+  let line='',end=0;
+  if(highlight)for(const m of text.matchAll(highlight)){
+   line+=esc(text.slice(end,m.index))+'<mark>'+esc(m[0])+'</mark>';end=m.index+m[0].length
+  }
+  return {lang,line:line+esc(text.slice(end)),score:terms.filter(t=>norm(value).includes(t)).length}
+ }).sort((a,b)=>b.score-a.score);
+ const preview=snippets.map(({lang,line},i)=>'<span lang="'+(lang.startsWith('cn')?'zh':lang)+'" class="'+(i?'secondary':'line')+(lang.startsWith('cn')?' cnline':'')+'">'+(lang.startsWith('cn')?esc(langLabel(lang))+' · ':'')+line+'</span>').join('');
+ return '<button class="hit '+(r===at&&(j==null||refIndex===j)?'sel':'')+'" data-id="'+r.idx+'"'+(j==null?'':' data-ref="'+j+'"')+' title="'+key+'">'+preview+(meta?'<span class="hitMeta">'+esc(meta)+'</span>':'')+'<i>#'+(r.platform?.number||r.idx+1)+(j!=null&&r.links.length>1?' · '+(j+1):'')+'</i><em>'+key+'</em></button>'
 }
 function list(){
  const pooled=readerOn?readerHits:results;
@@ -1369,9 +1427,9 @@ const readerAPI=(()=>{
    case 'dialogue':return [...(row.dialogue?[[row.dialogue]]:[]),
     ...speakers(row).filter(n=>nonPeople.has(n)).map(n=>['非人物文本',n,...(row.attribute?[row.attribute]:[])]),
     ...(row.attribute&&!nonPeople.has(row.speaker)?[['发言属性',row.attribute]]:[]),
-    ...asList(row.visibility).map(v=>['文本类型',v])];
+    ...(row.expression?[['表情控制符',row.expression]]:[]),...asList(row.visibility).map(v=>['文本类型',v])];
    case 'route':return [...asList(row.route),...asList(row.groupRoutes)].map(v=>[v==='屠杀'?'屠杀线':v])
-    .concat(asList(row.timeline).map(v=>['时间线',v]),asList(row.special).map(v=>['其他条件',v]));
+    .concat(asList(row.branchConditions).map(v=>['分支条件',v]),asList(row.timeline).map(v=>['时间线',v]),asList(row.special).map(v=>routeConditionPath(v)||['其他条件',v]));
    case 'special':return asList(row.special).map(v=>[v]);
    case 'roomId':return asList(row.storyRoom).map(n=>[n]);
    default:return [];
@@ -1442,8 +1500,8 @@ function resultReader(hit){
  const g=hit.group;
  return '<section><h4>'+esc(g.title)+'</h4><div class="sub">命中 '+hit.refs.length+' / '+g.pairs.length+' 句</div>'+
   hit.refs.map(([r,j])=>{
-   const sheet=sheetRow(r,j),caption=[sheet?.speaker,sheet?.attr].filter(Boolean).join(' · ');
-   const preview=visibleLang().map(k=>k==='cn'?r.readCN:clean(r[k]||'')).find(Boolean)||r.k;
+   const caption=referenceTrail(r,j,true);
+   const preview=visibleLang().map(k=>k==='cn2'?r.readB:k==='cn'?r.readCN:clean(r[k]||'')).find(Boolean)||r.k;
    return '<button data-layout="'+esc(g.title)+'" data-id="'+r.idx+'" data-ref="'+j+'" title="'+esc(r.k)+'" class="'+(at===r&&refIndex===j?'sel':'')+'"><small>'+esc(caption)+'</small>'+esc(preview.replaceAll('\\n',' ').slice(0,64))+'</button>'
   }).join('')+'</section>'
 }
@@ -1454,9 +1512,11 @@ function initReader(){
  const picker=$('readerPicker'),launch=$('readerOpen');
  launch.disabled=!auditDB||!readerAPI;
  if(launch.disabled){launch.title='未加载与该 data.win 版本匹配的读者索引';return;}
- let treeMarkup='',postings,controls,allowed,total=0,field='role';
+ let trees,allowed,total=0,field='role';
+ const controls=[],postings=new Map();
  const query=$('facetQuery'),tabs=$('facetTabs'),tree=$('readerTree');
  function showField(dim){
+  mountField(dim);
   field=dim;query.value='';
   for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab.dataset.tab===dim);
   for(const section of tree.children)section.hidden=section.dataset.field!==dim;
@@ -1485,10 +1545,10 @@ function initReader(){
   $('facetEmpty').hidden=visible;panel.scrollTop=0
  }
  query.oninput=filterLabels;
- tabs.onclick=e=>{if(e.target.dataset.tab)showField(e.target.dataset.tab)};
+ tabs.onclick=e=>{if(e.target.dataset.tab){showField(e.target.dataset.tab);refreshCounts()}};
  function buildIndex(rs){
   const dims=[...Object.keys(readerAPI.facets),'roomId'];
-  total=rs.length;postings=new Map();
+  total=rs.length;
   const trees=new Map(dims.map(dim=>[dim,new Map()]));
   for(const [i,row] of rs.entries())for(const dim of dims){
    for(const path of readerAPI.paths(dim,row,auditDB)){
@@ -1505,11 +1565,15 @@ function initReader(){
   }
   return trees
  }
- function bindCounts(){
-  controls=[...picker.querySelectorAll('input[data-dim]')].map(el=>{
+ function mountField(dim){
+  const section=tree.querySelector('section[data-field="'+dim+'"]');
+  if(!section||section.dataset.ready)return;
+  if(dim!=='roomId')section.innerHTML=treeFor(dim,trees.get(dim),[]);
+  for(const el of section.querySelectorAll('input[data-dim]')){
    const count=document.createElement('small');el.parentElement.append(count);
-   return {el,count,dim:el.dataset.dim,ids:postings.get(el.dataset.dim+el.value)||new Set()}
-  })
+   controls.push({el,count,dim,ids:postings.get(dim+el.value)||new Set()})
+  }
+  section.dataset.ready='1'
  }
  function refreshCounts(){
   const active=new Map();
@@ -1519,6 +1583,7 @@ function initReader(){
   }
   const test=(i,skip)=>{if(allowed&&!allowed.has(i))return false;for(const [d,set] of active)if(d!==skip&&!set.has(i))return false;return true};
   for(const {el,count,dim,ids} of controls){
+   if(dim!==field)continue;
    let n=0;for(const i of ids)if(test(i,dim))n++;
    count.textContent=num(n);el.disabled=!n&&!el.checked
   }
@@ -1554,14 +1619,13 @@ function initReader(){
   }
  }
  launch.onclick=()=>{
-  if(!treeMarkup){
+  if(!trees){
    const rs=activeRows.flatMap(r=>Array.from({length:r.links.length||1},(_,j)=>auditAt(r,j)).filter(Boolean));
-   const trees=buildIndex(rs);
-   treeMarkup=Object.entries(readerAPI.facets).map(([dim,label])=>{
+   trees=buildIndex(rs);
+   tree.innerHTML=Object.entries(readerAPI.facets).map(([dim,label])=>{
     const t=trees.get(dim);
-    return t.size?'<section data-field="'+dim+'" aria-label="'+label+'">'+treeFor(dim,t,[])+'</section>':''
+    return t.size?'<section data-field="'+dim+'" aria-label="'+label+'"></section>':''
    }).join('');
-   $('readerTree').innerHTML=treeMarkup;
    tree.insertAdjacentHTML('beforeend','<section data-field="roomId" aria-label="房间编号"><ul id="roomDirectory"></ul></section>');
    tabs.replaceChildren();
    for(const dim of ['role',...Object.keys(readerAPI.facets).filter(k=>k!=='role'),'roomId']){
@@ -1575,9 +1639,10 @@ function initReader(){
     return '<li><label><input type="checkbox" data-dim="roomId" value="'+esc(JSON.stringify([name]))+'"><span>'+esc([...new Set(label)].join(' · '))+'</span></label></li>'
    }).join('');
    if(!Object.keys(available).length)tabs.querySelector('[data-tab=roomId]').hidden=true;
-   bindCounts();
+
   }
   $('catalogBox').open=false;
+  for(const dim of Object.keys(readerFilters))mountField(dim);
   for(const node of tree.querySelectorAll('details[open],details[data-before]')){node.open=false;delete node.dataset.before}
   showField(field);
   for(const c of picker.querySelectorAll('input[data-dim]')){
@@ -1617,68 +1682,91 @@ const canonicalRef=r=>JSON.stringify([r.key,r.code??null,r.offset??null]);
 function readerRoomHit(r,j,name){
  return sheetRow(r,j)?.rooms.includes(name)||refs[r.links[j]?.[0]]?.room?.includes(name)
 }
-const publishedParts=JSON.parse($('published').textContent).versions;
-const versions=[digest,astra.consoleDigest].filter(Boolean);
-const refMaps=new Map();
-function reviewIndex(v){
- if(refMaps.has(v))return refMaps.get(v);
- const index=new Map(),ids=new Map();
- let i=0;
- for(const r of rows)if(!!r.platform===(v!==digest)){
-  for(let j=0;j<(r.links.length||1);j++){
-   const l=r.links[j],ref={key:r.k,code:l?sources[l[0]][0]:null,offset:l?.[1]};
-   index.set(canonicalRef(ref),[r,j]);ids.set(i+'/'+j,r.idx+'/'+j)
-  }
-  i++
- }
- const model=storyModel(recheckDB.rooms,r=>index.has(canonicalRef(r)),v);
- const result={index,ids,model};refMaps.set(v,result);return result
-}
-function checkedBook(doc){
- if(!versions.includes(doc?.digest))throw Error('编排版本不匹配');
- reviewIndex(doc.digest).model.validate(doc);return doc
-}
-function applyPublished(books){
- const aliases=[],seen=new Map(),conflicts=new Set();
- for(const doc of books)for(const a of doc.aliases){
-  const k=storyRooms.normalize(a.name);
-  if(!seen.has(k))seen.set(k,a);
-  else if(seen.get(k).room!==a.room)conflicts.add(k)
- }
- for(const [k,a] of seen)if(!conflicts.has(k))aliases.push(a);
- storyRooms.load({format:'UT-stories-1',digest,aliases,groups:[],styles:[]});
- correctedStyles.clear();
- for(const doc of books){
-  const index=reviewIndex(doc.digest).index;
-  const coords=l=>index.get(canonicalRef(l));
-  for(const v of doc.styles){
-   const [r,j]=coords(v);correctedStyles.set(r.idx+'/'+j,v)
-  }
- }
- bookIO.invalidate();readerCache.clear()
-}
 function setupStories(){
- const books=[];
- for(const part of publishedParts){
-  if(part.stories)books.push(checkedBook(part.stories))
- }
- applyPublished(books)
+ storyRooms.load({format:'UT-stories-1',digest,aliases:[],groups:[],styles:[]});
+ correctedStyles.clear();bookIO.invalidate();readerCache.clear()
 }
 
+function dialogueTrail(area,place,person,attr,type){
+ const list=v=>[...new Set([v].flat().flatMap(t=>String(t||'').split('\n')).map(t=>t.trim()).filter(t=>t&&t!=='无'))];
+ const areas=list(area),rooms=list(place).filter(t=>!areas.includes(t));
+ const location=[areas.join('、'),rooms.join('、')].filter(Boolean).join(' · ');
+ const subject=[location,list(person).join('、')].filter(Boolean).join(' > ');
+ return [subject,list(attr).join('、')||list(type).join('、')].filter(Boolean).join(' >> ')
+}
+function referenceTrail(r,j,local=false){
+ const row=sheetRow(r,j);
+ return row?dialogueTrail(local?'':row.area,local?'':row.place,row.speaker,row.attr,sheetData.extra[r.idx+'/'+j]?.dialogue):''
+}
 function renderAnnotations(){
- const x=bookIO.details(at,refIndex);
- const unique=items=>[...new Set(items.flatMap(v=>String(v||'').split('\n')).filter(Boolean))];
- const pair=(label,items)=>{const text=unique(items).join('、');return text?'<div><dt>'+label+'</dt><dd>'+esc(text)+'</dd></div>':''};
- const layout=activeLayout(),pos=layout?.index.get(x.id);
+ const x=bookIO.details(at,refIndex), row=auditAt(at,refIndex);
+ const layout=$('originalGroup')?.checked?null:activeLayout(),pos=layout?.index.get(x.id);
  const branch=layout?.paths[pos]||[],condition=layout?.conditions[pos];
- const fields=pair('大地图',[x.area])+pair('地点',[x.place])+pair('说话人',[x.who])+pair('属性',[x.attr])+pair('对话类型',[x.type]);
- const more=pair('文本类型',[x.kind].filter(v=>v!==x.type))+pair('路线',[x.route])+pair('时间线',[x.timeline])+
-  pair('当前分支',[branch.join(' › ')])+pair('触发条件',[x.condition,condition])+pair('考据备注',[x.note])+
-  (!layout?pair('编排状态',[x.status]):'');
- $('annotationView').innerHTML='<dl class="recordFacts">'+fields+'</dl>'+(more?'<dl class="recordMore">'+more+'</dl>':'');
+ const title=layout?.title||at.platform?.topic||x.kind||x.type||'独立条目';
+ const links=[];
+ function tag(dim,path,label=path.at(-1)){
+  links.push([dim,path]);
+  return '<button class="factLink" data-fact="'+(links.length-1)+'" title="查看符合此条件的对白">'+esc(label)+'</button>'
+ }
+ const paths=d=>readerAPI.paths(d,row,auditDB);
+ const seen=new Set(),item=(name,content)=>content?'<div><dt>'+name+'</dt><dd>'+content+'</dd></div>':'';
+ const trail=[];
+ function add(dim,path,label=path.at(-1)){
+  if(!label||label==='无'||seen.has(label))return;
+  seen.add(label);return tag(dim,path,label)
+ }
+ for(const p of paths('place')){
+  if(!x.area&&!x.place?.length)break;
+  const start=p[0]==='其他'?1:0;
+  for(let i=start;i<p.length;i++)trail.push(add('place',p.slice(0,i+1)))
+ }
+ const dialogue=paths('dialogue'),people=paths('role');
+ const speaker=people.map(p=>add('role',p,p.length===1&&people.length===1?x.who:p.at(-1)));
+ for(const p of dialogue.filter(p=>p[0]==='非人物文本'))speaker.push(add('dialogue',p.slice(0,2)));
+ const attr=dialogue.filter(p=>p[0]==='发言属性'||p[0]==='非人物文本'&&p.length>2).map(p=>add('dialogue',p));
+ const join=a=>a.filter(Boolean).join('、');
+ const crumb=[trail.filter(Boolean).join(' · '),join(speaker),join(attr)].filter(Boolean).map((t,i)=>i?'<span class="sep">'+(i===2?'»':'›')+'</span>'+t:t).join('');
+ const facts=item('地点、人物、属性',crumb);
+ const branchPath=branch.map((v,i)=>i&&branch[i-1]===v?'':tag('variant',[title,...branch.slice(0,i+1)],v)).filter(Boolean).join(' › ');
+ const labels=new Set([...branch,branch.join(' › ')]);
+ const triggers=[branchPath];
+ function addTrigger(path,label){
+  if(!label||labels.has(label))return;
+  labels.add(label);triggers.push(tag('route',path,label))
+ }
+ for(const p of paths('route')){
+  if(p.length>1&&!['时间线','分支条件'].includes(p[0]))addTrigger(p,p[0]==='其他条件'?p[1]:p.join(' › '))
+ }
+ addTrigger(['分支条件',condition],condition);
+ const triggerLine=triggers.filter(Boolean).join(' · ');
+ const shortTitle=at.platform?compactGroupTitle(title,at.platform):title;
+ const platform=at.platform?item('平台',tag('platform',[at.platform.label])):'';
+ const topic=at.platform?.topic.split(' · ')||[];
+ const extraTopic=topic.filter(t=>!seen.has(t)&&t!==x.type&&t!==shortTitle);
+ const topicLink=extraTopic.length?item('主题',tag('topic',topic,extraTopic.join(' · '))):'';
+ const more=platform+topicLink+item('对话类型',join(dialogue.filter(p=>p.length===1).map(p=>add('dialogue',p))))+
+ item('文本类型',join(dialogue.filter(p=>p[0]==='文本类型').map(p=>add('dialogue',p))))+
+ item('路线',join(paths('route').filter(p=>p.length===1).map(p=>add('route',p))))+
+ item('时间线',join(paths('route').filter(p=>p[0]==='时间线').map(p=>add('route',p))))+
+ item('表情',row.expression?tag('dialogue',['表情控制符',row.expression]):'')+
+ (triggerLine?'<div class="triggerLine"><dt>触发条件</dt><dd>'+triggerLine+'</dd></div>':'');
+ const root=$('sceneLead');
+ root.innerHTML='<div class="leadTitle"><h2>'+(layout?tag('variant',[title],shortTitle):esc(shortTitle))+'</h2>'+(layout?'<span>'+(pos+1)+' / '+layout.pairs.length+'</span>':'')+'</div><dl class="recordFacts">'+facts+'</dl>'+(more?'<dl class="recordMore">'+more+'</dl>':'');
+ root.onclick=e=>{
+  const b=e.target.closest('[data-fact]');if(!b)return;
+  const [dim,path]=links[+b.dataset.fact];
+  clearAll();readerFilters={[dim]:[path]};readerOn=true;readerUnit='lines';
+  if(dim==='variant')bookIO.selected.set('group',path[0]);
+  search(at);mobile(true)
+ };
+ $('annotationView').innerHTML=x.note?'<details><summary>考据备注</summary><p>'+esc(x.note)+'</p></details>':'';
 }
 
 // Build reader facets from the same per-reference decisions used in the summary.
+// A condition applies only to the tagged reference, even for shared Keys.
+function routeConditionPath(value){
+ return /^中立线\s*[>›]\s*屠杀中断$/.test(value.trim())?['中立线','屠杀中断']:null
+}
 function sceneIndex(r,j,base){
  const id=r.idx+'/'+j,sheet=sheetRow(r,j),v=sheetData.extra[id];
  const list=k=>(v[k]||'').split('\n').filter(Boolean);
@@ -1696,6 +1784,10 @@ function sceneIndex(r,j,base){
   out.storyRoom=sheet.rooms.length>1?sheet.rooms:sheet.rooms[0];
  }
  const plans=bookIO.memberships(id);
+ const ctl=v=>((v||'').match(/\\[FE]\d/g)||[]).join(' ');
+ const en=ctl(r.en),ja=ctl(r.ja);
+ out.expression=en===ja?en:'EN '+en+' / JA '+ja;
+ out.branchConditions=[...new Set(plans.map(l=>l.conditions?.[l.index.get(id)]).filter(Boolean))];
  out.bookPaths=plans.map(l=>[l.title,...l.paths[l.index.get(id)]]);
  return out
 }
@@ -1710,10 +1802,12 @@ function display(){
  display.lastSequence=currentSeq;
  const g=sequences[currentSeq]||[];
  const room=src?.room.length?'<div class="roomlist mono">'+src.room.map(v=>link('room',v)+' <span>'+src.locs.filter(a=>a[0]===v).map(a=>'('+a[1]+', '+a[2]+')').join(' ')+'</span>').join('<br>')+'</div>':'—';
- let html='<div class="page"><div class="articleTitle"><h2 class="mono">'+esc(r.k)+'</h2><button class="link" id="copyTitle" aria-label="复制 Key" title="复制原始 Key"><svg viewBox="0 0 20 20"><path d="M6 6h11v12H6zM3 14H2V2h11v1"/></svg>复制 Key</button></div>';
+ let html='<div class="page"><div id="sceneLead"></div>';
+ const keyLine='<div class="articleTitle"><code class="mono">'+esc(r.k)+'</code><button class="link" id="copyTitle" aria-label="复制 Key" title="复制原始 Key"><svg viewBox="0 0 20 20"><path d="M6 6h11v12H6zM3 14H2V2h11v1"/></svg>复制 Key</button></div>';
  if(r.platform)html+=platformTitle(r);
  html+=boxMode?markupBox(r):'<section class="bubble"><div class="flex wrap options">'+languageBar()+'<button class="switch push" id="box">对话框</button><button class="switch '+(!raw?'on':'')+'" id="pretty">阅读</button><button class="switch '+(raw?'on':'')+'" id="raw">原始格式</button></div><div class="bi" data-count="'+visibleLang().length+'">'+reading(r)+'</div></section>';
  if(r.platform&&!activeLayout())html+=platformChoices(r);
+ html+=keyLine;
  if(boxMode)html+=valueFields(r);
  if(r.links.length>1)html+='<div class="flex bar"><label for="call">引用位置</label><select id="call">'+r.links.map(([s,p],j)=>'<option value="'+j+'" '+(j===refIndex?'selected':'')+'>'+(j+1)+' / '+r.links.length+'　'+esc(refs[s].name)+(r.platform?':':' +')+p+'</option>').join('')+'</select></div>';
  html+='<div id="annotationView"></div>' +'<details id="program"><summary>原始程序信息</summary><section class="info">'+field(src&&!src.e?'取词脚本':'对象','<span class="mono">'+link('o',src?.o)+'</span>')+field('事件','<span class="mono">'+link('e',src?.e)+'</span>')+(r.platform?field('标注依据',esc(r.platform.note.source),true):field('实例原点',room,true))+'</section>';
@@ -1741,7 +1835,7 @@ function display(){
  };
  if(hasGroup)mountGroup(g,i);
  if($('call'))$('call').onchange=e=>choose(r,true,+e.target.value);
- $('copyTitle').onclick=async()=>{try{await navigator.clipboard.writeText(r.k);tell('已复制原始 Key')}catch{let range=document.createRange();range.selectNodeContents(document.querySelector('.articleTitle h2'));getSelection().removeAllRanges();getSelection().addRange(range);tell('已选中 Key，按 Ctrl+C 复制')}};
+ $('copyTitle').onclick=async()=>{try{await navigator.clipboard.writeText(r.k);tell('已复制原始 Key')}catch{let range=document.createRange();range.selectNodeContents(document.querySelector('.articleTitle code'));getSelection().removeAllRanges();getSelection().addRange(range);tell('已选中 Key，按 Ctrl+C 复制')}};
  if($('compare'))$('compare').onchange=e=>{showLang=e.target.value;display();list()};
  if(boxMode)mountBox(r);
  for(const k of ['pretty','raw','box'])$(k).onclick=()=>{boxMode=k==='box';raw=k==='raw';display();list()}
@@ -1766,6 +1860,10 @@ $('apply').onclick=()=>{filters={};for(const k in facets)if($('f'+k).value)filte
 const railPanel=$('results').closest('nav'),railButton=$('rail');
 railPanel.id='dialogueRail';
 railPanel.setAttribute('aria-label','对白列表');
+const railSize=new ResizeObserver(()=>{
+ document.body.style.setProperty('--rail-size',railPanel.offsetWidth+'px')
+});
+railSize.observe(railPanel);
 function showRail(visible){
  if(!visible&&railPanel.contains(document.activeElement))railButton.focus({preventScroll:true});
  document.body.classList.toggle('railOpen',visible);
@@ -1786,74 +1884,14 @@ document.addEventListener('keydown',e=>{
 });
 $('help').onclick=()=>$('guide').showModal();
 function restore(){let [k,n]=location.hash.slice(1).split('@');try{k=decodeURIComponent(k)}catch{}choose(byK.get(k)||first,false,+n)}
-// Browser-only interchange. Game strings and reference identities never come from the workbook.
-function makeBook(source,sheetData,digest,consoleMode=false){
- const key=(consoleMode?'ut-books:console:1:':'ut-books:2:')+digest, builtin=sheetData.records||{};
- const ids=[], numbers=new Map(), byKey=new Map(), selected=new Map();
- for(const r of source){
-  const keys=[];
-  for(let j=0;j<Math.max(1,r.links.length);j++){
-   const id=r.idx+'/'+j;
-   ids.push(id); numbers.set(id,ids.length);keys.push(id)
-  }
-  byKey.set(r.k,keys)
- }
- const defaults=sheetData.extra;
- const catalogRows=()=>current?.catalog??sheetData.catalog;
- const fields=['kind','route','timeline','condition','note'];
- function notesFor(id){
-  return fields.map(k=>sheetData.extra[id][k]||'')
- }
- function rawGroups(){
-  const result=new Map();
-  let consoleSeq=0;
-  for(const [seq,pairs] of sequences.entries())if(pairs.length>1&&pairs.every(pair=>numbers.has(pair.join('/')))){
-   const lines=pairs.map(pair=>[pair.join('/'),[],'']);
-   result.set('原始串 #'+(consoleMode?++consoleSeq:seq),lines)
-  }
-  return result
- }
- const get=id=>{const [i,j]=id.split('/').map(Number);return [rows[i],j]};
- const storage=()=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}};
- const initial=storage();
- let current=null,pending=null;
- function prepare(doc){
-  const layouts=[];
-  for(const [title,lines] of doc.groups){
-   const index=new Map(),pairs=[],paths=[],conditions=[];
-   for(const [id,path,condition] of lines){
-    if(!numbers.has(id)||index.has(id))throw Error(title+' 内引用无效或重复');
-    index.set(id,pairs.length);pairs.push(id.split('/').map(Number));paths.push(path);conditions.push(condition)
-   }
-   layouts.push({title,index,paths,pairs,conditions,opened:new Set()})
-  }
-  return layouts
- }
- function install(doc){
-  if(doc)prepare(doc);
-  current=doc;
-  sheetData.extra=doc?{...defaults}:defaults;
-  for(const [id,v] of Object.entries(doc?.extra||{}))sheetData.extra[id]={...defaults[id],...v};
-  sheetData.records=doc?{...builtin,...doc.changes}:builtin;
-  selected.clear();
-  invalidate();readerCache.clear()
- }
- function groups(){
-  if(!current)return sheetData.groups;
-  if(current.full)return current.groups;
-  return [...new Map([...sheetData.groups,...current.groups])]
- }
- function record(id){return sheetData.records[id]}
+// Group metadata and branch-aware directory. No XLSX parsing or persistence here.
+function makeDirectory({metadata,consoleMode,record,get,category,sheetData}){
  // Directory rows are derived from references. Only explicit overrides persist.
  const personName=s=>/^royal guard 0([12])$/i.test(s)?'皇家卫兵 '+s.slice(-2):/^annoying dog$/i.test(s)?'烦人狗':/^mettaton neo$/i.test(s)?'mettaton':/^frisk$/i.test(s)?'frisk':/^(monster kid|怪物小孩)$/i.test(s)?'怪物小孩':/^(froggit|蛙吉)$/i.test(s)?'蛙吉':/^mettaton ex$/i.test(s)?'mettaton':/^ice ?cap$/i.test(s)?'ice cap':/^(sans|papyrus|undyne|alphys|toriel|asriel|asgore|flowey|mettaton|muffet|napstablook|burgerpants)$/i.test(s)?s.toLowerCase():s;
  const splitList=s=>String(s||'').split(/[、\n]/).map(v=>v.trim()).filter(Boolean);
  const joinList=a=>[...new Set(a.flatMap(splitList))].join('、');
- function automaticType(r,j){
-  return sheetData.eventTypes[r.idx+'/'+j]||''
- }
- function category(id){return sheetData.extra[id].dialogue}
  function directory(plans){
-  const saved=new Map(catalogRows()),used=new Set([...saved.values()].map(v=>v.id));
+  const saved=metadata(),used=new Set([...saved.values()].map(v=>v.id));
   let serial=1;
   return plans.map(([title,lines])=>{
    let meta=saved.get(title);
@@ -1876,7 +1914,7 @@ function makeBook(source,sheetData,digest,consoleMode=false){
      else if(/^(obj_questionasker_|obj_mettatonb_quiz_|mettquiz_q)/.test(k))actualPlace='room_fire_lab1';
      else if(/^(obj_mettatonex_|obj_mettatonb_third_)/.test(k))actualPlace='room_fire_core_metttest';
     }
-    return {id,path,data:[regions,actualPlace,person,category(id),notesFor(id)[1]].map(splitList)}
+    return {id,path,data:[regions,actualPlace,person,category(id),sheetData.extra[id].route].map(splitList)}
    });
    const auto=[0,1,2,3,4].map(i=>joinList(refs.flatMap(r=>r.data[i])));
    // A generic battle instance is not an additional world region.
@@ -1915,17 +1953,44 @@ function makeBook(source,sheetData,digest,consoleMode=false){
     for(const i of [0,1])auto[i]=joinList(names[0].data[i]);
    }
    const values=auto.map((v,i)=>meta.edit[i]??v);
-   return {title,refs,auto,values,meta}
+   // Derive filter paths after computing the editable catalogue values.
+   const conditions=new Set();
+   for(const ref of refs){
+    for(const value of (sheetData.extra[ref.id].condition||'').split('\n')){
+     const path=routeConditionPath(value);
+     if(!path)continue;
+     for(const name of [path[0],path.join(' > ')]){
+      if(!ref.data[4].includes(name))ref.data[4].push(name);
+      conditions.add(name)
+     }
+    }
+   }
+   return {title,refs,auto,values,meta,conditions}
   })
  }
  // Keep a matching path as the landing point. Sibling arms are never combined.
+ const fieldIndex=[0,1,2,2,3,4];
+ const fieldsOf=g=>g.fields??=g.values.map((s,i)=>i===4?[...new Set([...splitList(s),...(g.conditions||[])])]:splitList(s));
+ function referencesFor(g,i,v){
+  g.byField??=[];
+  if(!g.byField[i]){
+   const map=new Map();
+   for(const r of g.refs)for(const value of r.data[i]){
+    if(!map.has(value))map.set(value,[]);
+    map.get(value).push(r)
+   }
+   g.byField[i]=map
+  }
+  return g.byField[i].get(v)||[]
+ }
  function locate(g,filters){
-  const needed=filters.flatMap((v,i)=>v?[[[0,1,2,2,3,4][i],v]]:[]);
+  if(!filters.some(Boolean))return g.refs[0];
+  const needed=filters.flatMap((v,i)=>v?[[fieldIndex[i],v]]:[]);
   if(filters[2]&&filters[2]===filters[3])return null;
-  if(!needed.every(([i,v])=>splitList(g.values[i]).includes(v)))return null;
+  if(!needed.every(([i,v])=>fieldsOf(g)[i].includes(v)))return null;
   const sets=[],people=[];
   for(const [i,v] of needed){
-   const found=g.refs.filter(r=>r.data[i].includes(v));
+   const found=referencesFor(g,i,v);
    if(found.length){sets.push(found);if(i===2)people.push(found)}
    else if(i===2&&filters[2]&&filters[3])return null
   }
@@ -1933,22 +1998,54 @@ function makeBook(source,sheetData,digest,consoleMode=false){
   const targets=[...people.flat(),...sets.flat()];
   return targets.find(r=>sets.every(list=>list.some(s=>prefix(s.path,r.path))))||(!sets.length?g.refs[0]:null)
  }
- function openDirectory(){
+ // Keep controls separate from the data cache. Reuse a list only while it belongs
+ // to this exact catalog (scope, import or reset replaces the map).
+ let rendered;
+ function openDirectory(catalog,selected){
   const entries=[...catalog().values()],box=$('catalogFilters'),list=$('catalogRows');
+  if(rendered?.catalog!==catalog()||list.firstChild!==rendered.nodes[0]){
+   const nodes=entries.map(g=>{
+    const b=document.createElement('button'),sub=document.createElement('small');
+    b.textContent=g.title+' · '+g.refs.length+' 句';
+    sub.textContent=[dialogueTrail(...g.values.slice(0,4)),g.values[4]].filter(Boolean).join('　');b.append(sub);
+    b.onclick=()=>{
+     const [r,j]=get(b.dataset.landing);
+     $('readerPicker').close();clearAll();selected.set('group',g.title);
+     words=[];results=activeRows;$('filter').textContent='程序索引';choose(r,true,j);
+     $('sequence')?.scrollIntoView({block:'start'})
+    };
+    return b
+   });
+   list.replaceChildren(...nodes);
+   rendered={catalog:catalog(),nodes}
+  }
+  const {nodes}=rendered;
   const labels=['大地图','地点','涉及人物','共同发言人','对话类型','路线'];
   box.replaceChildren();
   const controls=labels.map(name=>{
    const label=document.createElement('label'),select=document.createElement('select');
    label.append(name,select);box.append(label);select.onchange=update;return select
   });
-  const titleSearch=$('catalogSearch');
+  const titleSearch=$('catalogSearch'),optionsPanel=$('catalogOptions'),toggle=$('catalogToggle');
+  function expand(on){
+   optionsPanel.hidden=!on;
+   toggle.setAttribute('aria-expanded',String(on))
+  }
+  expand(false);
+  toggle.onclick=()=>{expand(optionsPanel.hidden);if(!optionsPanel.hidden)update(true)};
   titleSearch.oninput=update;
-  function update(){
+  let scrollReset;
+  function update(filtersOnly=false){
    const query=controls.map(s=>s.value),term=norm(titleSearch.value.trim());
-   const visible=term?entries.filter(g=>norm([g.title,...g.values].join(' ')).includes(term)):entries;
-   controls.forEach((el,i)=>{
+   const active=query.filter(Boolean).length;
+   toggle.textContent='筛选'+(active?' · '+active:'');
+   const matches=g=>!term||(g.search??=norm([g.title,...g.values].join(' '))).includes(term);
+   const visible=term&&!optionsPanel.hidden?entries.filter(matches):entries;
+   if(!optionsPanel.hidden)controls.forEach((el,i)=>{
     const options=new Map();
-    for(const g of visible)for(const v of splitList(g.values[[0,1,2,2,3,4][i]])){
+    const unrestricted=query.every((v,k)=>!v||k===i);
+    for(const g of visible)for(const v of new Set(fieldsOf(g)[fieldIndex[i]])){
+     if(unrestricted){options.set(v,(options.get(v)||0)+1);continue}
      const next=query.slice();next[i]=v;
      if(next[2]&&next[2]===next[3])continue;
      if(locate(g,next))options.set(v,(options.get(v)||0)+1)
@@ -1958,27 +2055,328 @@ function makeBook(source,sheetData,digest,consoleMode=false){
     if(query[i]&&!options.has(query[i]))el.add(new Option(query[i]+' · 0',query[i]));
     el.value=query[i];el.disabled=i===3&&!query[2]
    });
-   list.replaceChildren();
-   for(const g of visible){
-    const hit=locate(g,query);if(!hit)continue;
-    const b=document.createElement('button'),sub=document.createElement('small');
-    b.textContent=g.title+' · '+g.refs.length+' 句';
-    sub.textContent=g.values.filter(Boolean).join('　');b.append(sub);
-    b.onclick=()=>{
-     const [r,j]=get(hit.id);
-     $('readerPicker').close();clearAll();selected.set('group',g.title);
-     search(r);choose(r,true,j);
-     if($('originalGroup')?.checked)$('originalGroup').click();
-     $('sequence')?.scrollIntoView({block:'start'})
-    };
-    list.append(b)
-   }
-   $('catalogCount').textContent=list.childElementCount+' 组'
+   if(filtersOnly===true)return;
+   let count=0;
+   entries.forEach((g,i)=>{
+    const hit=matches(g)&&locate(g,query),node=nodes[i];
+    if(node.hidden===!!hit)node.hidden=!hit;
+    if(!hit)return;
+    if(node.dataset.landing!==hit.id)node.dataset.landing=hit.id;
+    count++
+   });
+   // Let keystrokes share one layout pass.
+   cancelAnimationFrame(scrollReset);
+   scrollReset=requestAnimationFrame(()=>{list.scrollTop=0});
+   $('catalogCount').textContent=count+' 组'
   }
   controls[2].onchange=()=>{controls[3].value='';update()};
   $('catalogReset').onclick=()=>{titleSearch.value='';controls.forEach(s=>s.value='');update()};
   update()
  }
+ return {personName,splitList,joinList,directory,openDirectory,locate,clearDirectory:()=>{rendered=null}}
+}
+
+const bookSchema={
+  "version": 6,
+  "raw": {
+    "name": "原始数据",
+    "visible": 6,
+    "columns": [
+      [
+        "Key",
+        "Key",
+        34
+      ],
+      [
+        "英语带控制符",
+        "英语带控制符",
+        46
+      ],
+      [
+        "日语带控制符",
+        "日语带控制符",
+        46
+      ],
+      [
+        "运行房间实例原点",
+        "运行房间实例原点",
+        43
+      ],
+      [
+        "obj",
+        "对象 OBJ / 脚本",
+        30
+      ],
+      [
+        "事件",
+        "事件",
+        18
+      ],
+      [
+        "引用ID",
+        "引用ID",
+        58
+      ],
+      [
+        "引用编号",
+        "引用编号",
+        14
+      ],
+      [
+        "CODE",
+        "CODE",
+        48
+      ],
+      [
+        "Offset",
+        "Offset",
+        12
+      ],
+      [
+        "MSC",
+        "MSC",
+        12
+      ],
+      [
+        "原始消息串编号",
+        "原始消息串编号",
+        18
+      ],
+      [
+        "消息槽",
+        "消息槽",
+        12
+      ],
+      [
+        "默认字体 EN / JA",
+        "默认字体 EN / JA",
+        28
+      ],
+      [
+        "默认头像",
+        "默认头像",
+        16
+      ],
+      [
+        "默认对话框",
+        "默认对话框",
+        28
+      ],
+      [
+        "核对状态",
+        "核对状态",
+        16
+      ]
+    ],
+    "console": [
+      [
+        "平台",
+        "平台",
+        17
+      ],
+      [
+        "主题",
+        "主题",
+        27
+      ],
+      [
+        "引用方式",
+        "引用方式",
+        15
+      ],
+      [
+        "标注依据",
+        "标注依据",
+        44
+      ]
+    ]
+  },
+  "marked": {
+    "name": "标记原始数据",
+    "visible": 14,
+    "columns": [
+      [
+        "Key",
+        "Key",
+        34
+      ],
+      [
+        "英语去控制符",
+        "英语去控制符",
+        42
+      ],
+      [
+        "日语去控制符",
+        "日语去控制符",
+        42
+      ],
+      [
+        "大地图",
+        "大地图",
+        16
+      ],
+      [
+        "房间",
+        "地点",
+        31
+      ],
+      [
+        "说话人",
+        "说话人",
+        16
+      ],
+      [
+        "表情控制符",
+        "表情控制符",
+        18
+      ],
+      [
+        "对话类型",
+        "对话类型",
+        16
+      ],
+      [
+        "备注",
+        "属性",
+        21
+      ],
+      [
+        "剧情组",
+        "所属剧情组",
+        42
+      ],
+      [
+        "文本类型",
+        "文本类型",
+        23
+      ],
+      [
+        "路线",
+        "路线",
+        18
+      ],
+      [
+        "时间线",
+        "时间线",
+        20
+      ],
+      [
+        "触发条件",
+        "触发条件",
+        42
+      ],
+      [
+        "引用ID",
+        "引用ID",
+        58
+      ],
+      [
+        "引用编号",
+        "引用编号",
+        14
+      ],
+      [
+        "原始房间 ID",
+        "原始房间 ID",
+        34
+      ],
+      [
+        "考据备注",
+        "考据备注",
+        40
+      ],
+      [
+        "自动类型",
+        "自动类型",
+        16
+      ],
+      [
+        "编排状态",
+        "编排状态",
+        21
+      ]
+    ]
+  },
+  "catalog": "剧情编排目录",
+  "story": "剧情组编排"
+}
+;
+// Browser-only interchange. Game strings and reference identities never come from the workbook.
+function makeBook(source,sheetData,digest,consoleMode=false){
+ const key=(consoleMode?'ut-books:console:1:':'ut-books:2:')+digest, builtin=sheetData.records||{};
+ const coordinates=[],ids=[], numbers=new Map(), byKey=new Map(), selected=new Map();
+ for(const r of source){
+  const keys=[];
+  for(let j=0;j<Math.max(1,r.links.length);j++){
+   const id=r.idx+'/'+j;
+   coordinates.push([r,j]);ids.push(id); numbers.set(id,ids.length);keys.push(id)
+  }
+  byKey.set(r.k,keys)
+ }
+ const defaults=sheetData.extra;
+ const catalogRows=()=>current?.catalog??sheetData.catalog;
+ const fields=['kind','route','timeline','condition','note'];
+ function notesFor(id){
+  return fields.map(k=>sheetData.extra[id][k]||'')
+ }
+ function rawGroups(){
+  const result=new Map();
+  let consoleSeq=0;
+  for(const [seq,pairs] of sequences.entries())if(pairs.length>1&&pairs.every(pair=>numbers.has(pair.join('/')))){
+   const lines=pairs.map(pair=>[pair.join('/'),[],'']);
+   result.set('原始串 #'+(consoleMode?++consoleSeq:seq),lines)
+  }
+  return result
+ }
+ const get=id=>coordinates[numbers.get(id)-1];
+ const storage=()=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}};
+ let metaByTitle=new Map(sheetData.catalog);
+ let current=null,pending=null;
+ function validate(doc){
+  const titles=new Set();
+  for(const [title,lines] of doc.groups){
+   if(!title||titles.has(title)||!lines.length)throw Error('剧情组为空或重名');
+   titles.add(title);
+   const used=new Set();
+   for(const [id,path] of lines){
+    if(!numbers.has(id)||used.has(id)||!Array.isArray(path)||path.length>3)throw Error(title+' 内引用或分支无效');
+    used.add(id)
+   }
+  }
+ }
+ function prepare(doc){
+  const layouts=[];
+  for(const [title,lines] of doc.groups){
+   const index=new Map(),pairs=[],paths=[],conditions=[];
+   for(const [id,path,condition] of lines){
+    if(!numbers.has(id)||index.has(id))throw Error(title+' 内引用无效或重复');
+    index.set(id,pairs.length);pairs.push([get(id)[0].idx,get(id)[1]]);paths.push(path);conditions.push(condition)
+   }
+   layouts.push({title,index,paths,pairs,conditions,opened:new Set()})
+  }
+  return layouts
+ }
+ function install(doc){
+  if(doc)validate(doc);
+  current=doc;
+  metaByTitle=new Map(catalogRows());
+  sheetData.extra=doc?{...defaults}:defaults;
+  for(const [id,v] of Object.entries(doc?.extra||{}))sheetData.extra[id]={...defaults[id],...v};
+  sheetData.records=doc?{...builtin,...doc.changes}:builtin;
+  selected.clear();
+  invalidate();readerCache.clear()
+ }
+ function groups(){
+  if(!current)return sheetData.groups;
+  if(current.full)return current.groups;
+  return [...new Map([...sheetData.groups,...current.groups])]
+ }
+ function record(id){return sheetData.records[id]}
+ function automaticType(r,j){return sheetData.eventTypes[r.idx+'/'+j]||''}
+ function category(id){return sheetData.extra[id].dialogue}
+ const {personName,splitList,joinList,directory,openDirectory,clearDirectory}=makeDirectory({
+  metadata:()=>metaByTitle,consoleMode,record,get,category,sheetData
+ });
  const oldHead='Key|说话人|属性|大地图|房间|表情控制符|英语去控制符|日语去控制符|对象 OBJ / 脚本|事件|运行房间实例原点|英语带控制符|日语带控制符|引用编号|CODE|Offset|MSC|原始消息串编号|消息槽|默认字体 EN / JA|默认头像|默认对话框|核对状态|原始房间 ID|文本类型|路线|时间线|触发条件|考据备注'.split('|');
  const order=[0,3,4,1,2,29,6,7,5,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,10,30];
  const head1=order.map(i=>i===29?'对话类型':i===30?'自动类型':i===4?'地点':oldHead[i]);
@@ -1990,6 +2388,12 @@ function makeBook(source,sheetData,digest,consoleMode=false){
   head1.push('平台','主题','引用方式','标注依据');
   head2.push('平台');head3.push('平台')
  }
+ // Stable identity scoped by UT_ARCHIVE_VERSION; independent of workbook row order.
+ const rawCols=bookSchema.raw.columns.map(c=>consoleMode&&c[0]==='Offset'?['源码行号','源码行号',c[2]]:c).concat(consoleMode?bookSchema.raw.console:[]);
+ const markedCols=bookSchema.marked.columns;
+ const headRaw=rawCols.map(c=>c[0]),headMarked=markedCols.map(c=>c[0]);
+ const refIdentity=(k,c,o)=>JSON.stringify([String(k),String(c??''),String(o??'')]);
+ const rowIdentity=(r,j)=>{const l=r.links[j];return refIdentity(r.k,l?sources[l[0]][0]:'',l?.[1])};
  const platforms=lines=>joinList(lines.map(([id])=>get(id)[0].platform.label));
  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
  const letter=n=>(n>=26?'A':'')+String.fromCharCode(65+n%26);
@@ -2001,9 +2405,9 @@ function makeBook(source,sheetData,digest,consoleMode=false){
  }
  function line(i,body,h=55,level=0){return '<row r="'+i+'" ht="'+h+'" customHeight="1" outlineLevel="'+level+'">'+body+'</row>'}
  function sheet(headers,widths,body,count,links=[]){
-  const main=headers===head1,story=headers===head2;
-  const hidden=j=>main?(j>=13&&j<24||j===30):story?[10,11,13].includes(j):j>=7&&j<14;
-  return '<worksheet xmlns="'+ns+'"><sheetPr><outlinePr summaryBelow="0" summaryRight="0"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0" zoomScale="80"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>'+
+  const raw=headers===headRaw,marked=headers===headMarked,story=headers===head2;
+  const hidden=j=>raw?j>=bookSchema.raw.visible:marked?j>=bookSchema.marked.visible:story?[10,11,13].includes(j):j>=7&&j<14;
+  return '<worksheet xmlns="'+ns+'"><sheetPr><outlinePr summaryBelow="0" summaryRight="0"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0" zoomScale="80"><pane xSplit="'+(marked?3:1)+'" ySplit="1" topLeftCell="'+(marked?'D2':'B2')+'" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>'+
    widths.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1" '+(hidden(j)?'hidden="1" outlineLevel="1"':'')+'/>').join('')+
    '</cols><sheetData>'+line(1,headers.map((v,j)=>cell(1,j,v,1)).join(''),32)+body.join('')+'</sheetData>'+(story?'':'<autoFilter ref="A1:'+letter(headers.length-1)+count+'"/>')+(links.length?'<hyperlinks>'+links.join('')+'</hyperlinks>':'')+'</worksheet>'
  }
@@ -2014,13 +2418,13 @@ function makeBook(source,sheetData,digest,consoleMode=false){
   return Math.min(409,12+17*String(v??'').split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(s.replace(/[^\x00-\xff]/g,'XX').length/(w-2))),0))
  }
   // Shared by the worksheet and reader. Raw message previews never count as authored plans.
- function coverage(id){
-  return memberships(id).length?'已编排':sheetData.status[id]||'未编排 · 待核'
+ function coverage(id,plans=memberships(id)){
+  return plans.length?'已编排':sheetData.status[id]||'未编排 · 待核'
  }
  function details(r,j){
   const id=r.idx+'/'+j, [who,attr,area,place,rooms]=record(id),type=category(id);
   const [kind,route,timeline,condition,note]=notesFor(id),plans=memberships(id);
-  const status=coverage(id);
+  const status=coverage(id,plans);
   return {id,number:numbers.get(id),who,attr,area,place,rooms,type,kind,route,timeline,condition,note,plans,status}
  }
  let catalogCache;
@@ -2036,7 +2440,7 @@ function makeBook(source,sheetData,digest,consoleMode=false){
    const parts=[who,attr,area,place,rooms,type,kind,route,timeline,condition,note,status,'引用 '+number];
    for(const plan of plans){
     const n=plan.index.get(id);
-    parts.push(plan.title,...plan.paths[n],plan.conditions[n],...Object.values(catalog().get(plan.title)?.meta.edit||{}))
+    parts.push(plan.title,...plan.paths[n],plan.conditions[n],...Object.values(metaByTitle.get(plan.title)?.edit||{}))
    }
    terms.set(id,norm(parts.join(' ')))
   }
@@ -2047,10 +2451,10 @@ function makeBook(source,sheetData,digest,consoleMode=false){
   if(!consoleMode||scope==='all')return groups();
   return groups().map(([title,lines])=>[title,lines.filter(([id])=>get(id)[0].platform.p===scope)]).filter(([,lines])=>lines.length)
  }
- function useScope(id){scope=id;invalidate()}
- function invalidate(){membership=null;catalogCache=null;terms.clear()}
+ function useScope(id){if(id!==scope){scope=id;invalidate()}}
+ function invalidate(){membership=null;catalogCache=null;clearDirectory();terms.clear()}
  function pack(){
-  const z=new JSZip(),main=[],plan=[],cache=new Map();
+  const z=new JSZip(),rawRows=[],markedRows=[],plan=[],cache=new Map();
   const plans=groups().slice(),titlesByRef=new Map();
   for(const [title,lines] of plans)for(const [id] of lines){
    if(!titlesByRef.has(id))titlesByRef.set(id,[]);
@@ -2058,9 +2462,9 @@ function makeBook(source,sheetData,digest,consoleMode=false){
   }
   const links=a=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+a.map(([t,path],j)=>'<Relationship Id="rId'+(j+1)+'" Type="'+rel+'/'+t+'" Target="'+path+'"/>').join('')+'</Relationships>';
   z.file('_rels/.rels',links([['officeDocument','xl/workbook.xml']]));
-  z.file('xl/_rels/workbook.xml.rels',links([['worksheet','worksheets/sheet1.xml'],['worksheet','worksheets/sheet2.xml'],['worksheet','worksheets/sheet3.xml'],['styles','styles.xml']]));
-  z.file('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+['workbook','worksheets/sheet1','worksheets/sheet2','worksheets/sheet3','styles'].map((s,i)=>'<Override PartName="/xl/'+s+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+['sheet.main','worksheet','worksheet','worksheet','styles'][i]+'+xml"/>').join('')+'</Types>');
-  z.file('xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="全文本" sheetId="1" r:id="rId1"/><sheet name="剧情编排" sheetId="2" r:id="rId2"/><sheet name="剧情目录" sheetId="3" r:id="rId3"/></sheets><definedNames><definedName name="UT_ARCHIVE_VERSION">"'+digest+'"</definedName></definedNames><calcPr fullCalcOnLoad="1"/></workbook>');
+  z.file('xl/_rels/workbook.xml.rels',links([['worksheet','worksheets/sheet1.xml'],['worksheet','worksheets/sheet2.xml'],['worksheet','worksheets/sheet3.xml'],['worksheet','worksheets/sheet4.xml'],['styles','styles.xml']]));
+  z.file('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+['workbook','worksheets/sheet1','worksheets/sheet2','worksheets/sheet3','worksheets/sheet4','styles'].map((s,i)=>'<Override PartName="/xl/'+s+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+['sheet.main','worksheet','worksheet','worksheet','worksheet','styles'][i]+'+xml"/>').join('')+'</Types>');
+  z.file('xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="原始数据" sheetId="1" r:id="rId1"/><sheet name="标记原始数据" sheetId="2" r:id="rId2"/><sheet name="剧情编排目录" sheetId="3" r:id="rId3"/><sheet name="剧情组编排" sheetId="4" r:id="rId4"/></sheets><definedNames><definedName name="UT_ARCHIVE_VERSION">"'+digest+'"</definedName><definedName name="UT_WORKBOOK_SCHEMA">6</definedName></definedNames><calcPr fullCalcOnLoad="1"/></workbook>');
   z.file('xl/styles.xml',styles);
   for(const [n,id] of ids.entries()){
    const [r,j]=get(id),[si,offset,seq,,slot]=r.links[j]||[],[code,obj,event,loc=[]]=sources[si]||[];
@@ -2079,10 +2483,20 @@ function makeBook(source,sheetData,digest,consoleMode=false){
     shown[17]=(pf.writers[j].groups||[]).join('、');
     shown.push(pf.label,pf.topic,pf.kind,pf.note.source)
    }
-   main.push(line(n+2,shown.map((v,j)=>cell(n+2,j,v,(j>=1&&j<=5)||(j>=24&&j<=28)?4:n%2?2:0)).join(''),Math.min(409,Math.max(42,height(shown[32],42),...shown.slice(0,8).map((x,i)=>height(x,[34,16,31,17,16,16,42,42][i]))))))
+   const fields=Object.fromEntries(head1.map((k,i)=>[k,shown[i]]));
+   fields['引用ID']=rowIdentity(r,j);
+   for(const [cols,body,marked] of [[rawCols,rawRows,false],[markedCols,markedRows,true]]){
+    const values=cols.map(c=>fields[c[1]]);
+    const visible=marked?bookSchema.marked.visible:bookSchema.raw.visible;
+    body.push(line(n+2,values.map((v,i)=>cell(n+2,i,v,marked&&i>=3&&i<visible?4:n%2?2:0)).join(''),
+     Math.max(42,...values.slice(0,visible).map((v,i)=>height(v,cols[i][2])))))
+   }
   }
-  z.file('xl/worksheets/sheet1.xml',sheet(head1,[34,16,31,17,16,16,42,42,18,30,18,46,46,14,48,12,12,18,12,28,16,28,16,34,23,18,20,42,40,43,16,21,42].concat(consoleMode?[17,27,15,44]:[]),main,ids.length+1));
-  const range=c=>"'全文本'!$"+c+"$2:$"+c+'$'+(ids.length+1);
+  z.file('xl/worksheets/sheet1.xml',sheet(headRaw,rawCols.map(c=>c[2]),rawRows,ids.length+1));
+  z.file('xl/worksheets/sheet2.xml',sheet(headMarked,markedCols.map(c=>c[2]),markedRows,ids.length+1));
+  // The story still uses stable reference numbers. Formula lookup ranges follow the marked table.
+  const move={A:'A',D:'F',E:'I',G:'B',H:'C',N:'P'};
+  const range=c=>"'标记原始数据'!$"+move[c]+"$2:$"+move[c]+'$'+(ids.length+1);
   function add(title,path,id,condition,nestedLevel=0,gid=''){
    const i=plan.length+2,k='L'+i,e='E'+i,j='J'+i,ref=numbers.get(id),r=id?get(id)[0]:null;
    const vals=[title,...path,r?.k,...(cache.get(id)||['','','','']),r?.links.length>1?ref:'',ref,ref,condition,gid];
@@ -2096,13 +2510,15 @@ function makeBook(source,sheetData,digest,consoleMode=false){
    const taken=new Set(plans.map(([t])=>t));
    for(const [title,lines] of rawGroups())if(!taken.has(title))plans.push([title,lines])
   }
-  const directoryRows=[],jumps=[],catalog=directory(plans),widths=[18,34,32,19,42,18,11,16,18,34,32,19,18,42];
+  // A scoped console view must still export the full library.
+  const complete=!$('rawBook').checked&&(!consoleMode||scope==='all');
+  const directoryRows=[],jumps=[],exportRows=complete?[...catalog().values()]:directory(plans),widths=[18,34,32,19,42,18,11,16,18,34,32,19,18,42];
   for(const [pos,[title,lines]] of plans.entries()){
-   const {meta,values,auto}=catalog[pos],row=pos+2,first=plan.length+2;
+   const {meta,values,auto}=exportRows[pos],row=pos+2,first=plan.length+2;
    const cells=[...values.slice(0,4),title,values[4],lines.length,meta.id,...auto,title];
    if(consoleMode)cells.push(platforms(lines));
-   directoryRows.push(line(row,cells.map((v,n)=>cell(row,n,v,n===4?3:n===6?2:4,n===6?'COUNTA(剧情编排!E'+first+':E'+(first+lines.length-1)+')':'')).join(''),Math.max(42,...cells.slice(0,6).map((v,n)=>height(v,widths[n])))));
-   jumps.push('<hyperlink ref="E'+row+'" location="&apos;剧情编排&apos;!A'+first+'" tooltip="跳到剧情编排"/>');
+   directoryRows.push(line(row,cells.map((v,n)=>cell(row,n,v,n===4?3:n===6?2:4,n===6?'COUNTA(剧情组编排!E'+first+':E'+(first+lines.length-1)+')':'')).join(''),Math.max(42,...cells.slice(0,6).map((v,n)=>height(v,widths[n])))));
+   jumps.push('<hyperlink ref="E'+row+'" location="&apos;剧情组编排&apos;!A'+first+'" tooltip="跳到剧情组编排"/>');
    let prev=[];
    for(const [n,[id,path,condition]] of lines.entries()){
     if(path.length>3)throw Error(title+' 超过三级分支，请将更深的分支拆成独立剧情组');
@@ -2114,7 +2530,7 @@ function makeBook(source,sheetData,digest,consoleMode=false){
    }
   }
   for(let n=0;n<100;n++)add('', ['','','']);
-  z.file('xl/worksheets/sheet2.xml',sheet(head2,[24,24,20,18,32,17,17,40,42,13,15,13,32,16].concat(consoleMode?[17]:[]),plan,plan.length+1));
+  z.file('xl/worksheets/sheet4.xml',sheet(head2,[24,24,20,18,32,17,17,40,42,13,15,13,32,16].concat(consoleMode?[17]:[]),plan,plan.length+1));
   z.file('xl/worksheets/sheet3.xml',sheet(head3,consoleMode?[...widths,20]:widths,directoryRows,directoryRows.length+1,jumps));
   return z
  }
@@ -2146,9 +2562,15 @@ function makeBook(source,sheetData,digest,consoleMode=false){
   const workbook=dom(await text('xl/workbook.xml')),rels=dom(await text('xl/_rels/workbook.xml.rels'));
   const version=workbook.querySelector('[name="UT_ARCHIVE_VERSION"]')?.textContent.replaceAll('"','');
   if((version&&version!==digest)||(consoleMode&&!version))throw Error('工作簿版本不符，请切换到对应的本体或主机版');
+  const schemaMark=workbook.querySelector('[name="UT_WORKBOOK_SCHEMA"]')?.textContent.replaceAll('"','');
+  const sheetNames=[...workbook.querySelectorAll('sheet')].map(e=>e.getAttribute('name'));
+  const newNames=[bookSchema.raw.name,bookSchema.marked.name,bookSchema.catalog,bookSchema.story];
+  const v6=newNames.some(n=>sheetNames.includes(n))||schemaMark!=null;
+  if(v6&&(!version||schemaMark!==String(bookSchema.version)||newNames.some(n=>!sheetNames.includes(n))||sheetNames.length!==4))
+   throw Error('四表工作簿格式不完整或版本标记错误，请保留V6四张表');
   const rich=e=>[...e.getElementsByTagNameNS('*','t')].map(n=>n.textContent).join('');
   const strings=z.file('xl/sharedStrings.xml')?[...dom(await text('xl/sharedStrings.xml')).getElementsByTagNameNS('*','si')].map(rich):[];
-  async function read(name,cb){
+  async function read(name,cb,strictHead=null){
    const sheet=workbook.querySelector('sheet[name="'+name+'"]');
    if(!sheet)return false;
    const id=sheet.getAttributeNS(rel,'id');
@@ -2157,7 +2579,8 @@ function makeBook(source,sheetData,digest,consoleMode=false){
    const s=await text('xl/'+target.replace(/^\/?(xl\/)?/,''));
    const nsAttrs=s.match(/<(?:\w+:)?worksheet\b([^>]*)>/)?.[1]||'';
    let chunk='',n=0,cols;
-   const canonical=name==='全文本'?[...oldHead,'对话类型','自动类型']:name==='剧情编排'?head2:head3;
+   const type=name===bookSchema.story?'剧情编排':name===bookSchema.catalog?'剧情目录':name;
+   const canonical=strictHead||(type==='全文本'?[...oldHead,'对话类型','自动类型']:type==='剧情编排'?head2:head3);
    function flush(){
     const root=dom('<data '+nsAttrs+'>'+chunk+'</data>').documentElement;
     for(const r of root.children){
@@ -2166,25 +2589,26 @@ function makeBook(source,sheetData,digest,consoleMode=false){
       const col=c.getAttribute('r')?.replace(/\d/g,'');
       if(!col||i!==1&&!cols?.has(col))continue;
       const t=c.getAttribute('t'),raw=c.getElementsByTagNameNS('*','v')[0]?.textContent||'';
-      v[col]=(t==='s'?strings[Number(raw)]:t==='inlineStr'?rich(c):raw)?.trim()||''
+      const value=(t==='s'?strings[Number(raw)]:t==='inlineStr'?rich(c):raw)||'';
+      v[col]=strictHead?value:value.trim()
      }
      if(i===1){
       cols=new Map();
       for(const [col,label] of Object.entries(v)){
-       const j=canonical.indexOf(consoleMode&&label==='源码行号'?'Offset':label==='地点'&&name==='全文本'?'房间':label);
+       const j=canonical.indexOf(strictHead?label:consoleMode&&label==='源码行号'?'Offset':label==='地点'&&type==='全文本'?'房间':label);
        if(j<0)continue;
        if([...cols.values()].includes(letter(j)))throw Error(name+' 表头重复 · '+label);
        cols.set(col,letter(j))
       }
-      const required=name==='全文本'?'ABCDENOP':name==='剧情编排'?'ABCDEJ':'ABCDEFGH';
-      for(const c of required)if(![...cols.values()].includes(c))throw Error(name+' 缺少 '+canonical[c.charCodeAt(0)-65]);
+      const required=strictHead?canonical.map((_,i)=>letter(i)):type==='全文本'?[...'ABCDENOP']:type==='剧情编排'?[...'ABCDEJ']:[...'ABCDEFGH'];
+      for(const c of required)if(![...cols.values()].includes(c))throw Error(name+' 缺少 '+canonical.find((v,i)=>letter(i)===c));
       const keys=new Set(cols.values());
-      if(name==='全文本'&&keys.has('AD')&&!'X Y Z AA AB AC AE'.split(' ').every(k=>keys.has(k)))throw Error('全文本缺少扩展字段，请保留隐藏列');
-      if(name==='剧情目录'&&![...'IJKLMN'].every(k=>keys.has(k)))throw Error('剧情目录缺少自动汇总或原组名，请保留隐藏列')
+      if(type==='全文本'&&keys.has('AD')&&!'X Y Z AA AB AC AE'.split(' ').every(k=>keys.has(k)))throw Error('全文本缺少扩展字段，请保留隐藏列');
+      if(type==='剧情目录'&&![...'IJKLMN'].every(k=>keys.has(k)))throw Error('剧情目录缺少自动汇总或原组名，请保留隐藏列')
      }
      if(!cols)throw Error(name+' 缺少表头');
      const out={};
-     for(const [from,to] of cols)if(i===1||name!=='全文本'||/^(?:[ABCDENOPXYZ]|A[A-E])$/.test(to))out[to]=v[from]||'';
+     for(const [from,to] of cols)if(strictHead||i===1||type!=='全文本'||/^(?:[ABCDENOPXYZ]|A[A-E])$/.test(to))out[to]=v[from]||'';
      cb(out,i)
     }
     chunk=''
@@ -2204,7 +2628,7 @@ function makeBook(source,sheetData,digest,consoleMode=false){
    const raw=v[4].split('\n');
    v[3].split('\n').forEach((name,i)=>{const key=v[2]+'\t'+name;if(raw[i])roomNames.set(key,roomNames.has(key)&&roomNames.get(key)!==raw[i]?'':raw[i])})
   }
-  const main=await read('全文本',(v,i)=>{
+  function mainRow(v,i){
    const fail=m=>{throw Error('全文本第 '+i+' 行 · '+m)};
    if(i===1){extended=v.Y==='文本类型'&&v.AC==='考据备注';if(v.A!=='Key'||v.C!=='属性'||v.N!=='引用编号')fail('请使用第四版或网页导出的表头');return}
    if(!v.A&&!v.N)return;
@@ -2235,8 +2659,42 @@ function makeBook(source,sheetData,digest,consoleMode=false){
    if(different){
     if(JSON.stringify(next)===JSON.stringify(builtin[id]))delete changes[id];else changes[id]=next
    }
-  });
-  const story=await read('剧情编排',(v,i)=>{
+  }
+  let main;
+  if(v6){
+   const rawById=new Map(),seenRawNumbers=new Set(),seenMark=new Set();
+   const named=(v,heads)=>Object.fromEntries(heads.map((h,i)=>[h,v[letter(i)]||'']));
+   const empty=v=>!Object.values(v).some(Boolean);
+   await read(bookSchema.raw.name,(v,i)=>{
+    if(i===1||empty(v))return;
+    const x=named(v,headRaw),num=x['引用编号'],id=ids[Number(num)-1],ref=x['引用ID'];
+    const fail=m=>{throw Error(bookSchema.raw.name+' 第 '+i+' 行 · '+m)};
+    if(!/^[1-9]\d*$/.test(num)||!id||seenRawNumbers.has(num)||rawById.has(ref))fail('引用编号或引用ID缺失、重复');
+    const [r,j]=get(id),l=r.links[j],offset=x[consoleMode?'源码行号':'Offset'];
+    if(ref!==rowIdentity(r,j)||ref!==refIdentity(x.Key,x.CODE,offset))fail('Key、CODE、偏移或引用ID不匹配');
+    const normalize=v=>v.replaceAll('\r\n','\n');
+    if(normalize(x['英语带控制符'])!==normalize(r.en||'')||normalize(x['日语带控制符'])!==normalize(r.ja||''))fail('原始文字被更改');
+    rawById.set(ref,{x,r,j,num});seenRawNumbers.add(num)
+   },headRaw);
+   if(rawById.size!==ids.length)throw Error(bookSchema.raw.name+' 引用缺失，请保留全部 '+ids.length+' 条');
+   extended=true;
+   await read(bookSchema.marked.name,(v,i)=>{
+    if(i===1||empty(v))return;
+    const x=named(v,headMarked),ref=x['引用ID'],raw=rawById.get(ref);
+    const fail=m=>{throw Error(bookSchema.marked.name+' 第 '+i+' 行 · '+m)};
+    if(!raw||seenMark.has(ref)||x['引用编号']!==raw.num||x.Key!==raw.r.k)fail('引用ID重复、缺失，或与原始数据不对应');
+    if(x['英语去控制符']!==clean(raw.r.en||'')||x['日语去控制符']!==clean(raw.r.ja||''))fail('固定原文栏被更改');
+    const values={};
+    for(const [label,old] of rawCols)values[old==='源码行号'?'Offset':old]=raw.x[label];
+    for(const [label,old] of markedCols)values[old==='地点'?'房间':old]=x[label];
+    const canonical=[...oldHead,'对话类型','自动类型'];
+    mainRow(Object.fromEntries(canonical.map((label,j)=>[letter(j),values[label]||''])),i);
+    seenMark.add(ref)
+   },headMarked);
+   if(seenMark.size!==rawById.size||seen.size!==ids.length)throw Error(bookSchema.marked.name+' 引用缺失');
+   main=true
+  }else main=await read('全文本',mainRow);
+  const story=await read(v6?bookSchema.story:'剧情编排',(v,i)=>{
    const fail=m=>{throw Error('剧情编排第 '+i+' 行 · '+m)};
    if(i===1){if(v.A!=='剧情组'||v.E!=='Key'||v.J!=='引用选择')fail('表头不匹配');full=v.M==='条件'&&!!version;return}
    if(!v.E&&!v.A&&!v.B&&!v.C&&!v.D&&!v.J&&!v.M&&!v.N)return;
@@ -2266,7 +2724,7 @@ function makeBook(source,sheetData,digest,consoleMode=false){
   if(!main&&!story)throw Error('未找到「全文本」或「剧情编排」');
   const seenGroups=new Set(),seenNames=new Set();
   if(full)catalog.clear();
-  const hasCatalog=await read('剧情目录',(v,i)=>{
+  const hasCatalog=await read(v6?bookSchema.catalog:'剧情目录',(v,i)=>{
    if(i===1)return;
    if(!v.H&&!v.E&&!v.A&&!v.B&&!v.C&&!v.D&&!v.F)return;
    const fail=m=>{throw Error('剧情目录第 '+i+' 行 · '+m)};
@@ -2292,7 +2750,7 @@ function makeBook(source,sheetData,digest,consoleMode=false){
    catalog.set(target[0],{id:v.H,edit})
   });
   if(hasCatalog&&(!version||!full))throw Error('工作簿版本标记或剧情编排表缺失，请使用网页导出原表');
-  if(byGroup.size&&!hasCatalog)throw Error('缺少剧情目录，请保留三张工作表');
+  if(byGroup.size&&!hasCatalog)throw Error('缺少剧情目录，请保留整套工作表');
   for(const id of byGroup.keys())if(!seenGroups.has(id))throw Error('剧情目录缺少组 ID '+id);
   if(new Set(plans.map(g=>g[0])).size!==plans.length)throw Error('改名后剧情组重名');
   const raw=plans.some(([t])=>t.startsWith('原始串 #'))?rawGroups():new Map();
@@ -2303,8 +2761,8 @@ function makeBook(source,sheetData,digest,consoleMode=false){
    }
   }
   const doc={changes,extra,catalog:[...catalog],full:full||!!current?.full,groups:full?plans:[...(current?.groups||[]).filter(([t])=>!titles.has(t)),...plans]};
-  prepare(doc);
-  return {doc,summary:'核对 '+seen.size+' 条，标注变化 '+changed+' 条。'+(story?(full?'替换网页编排':'按组名合并')+' '+plans.length+' 组，共 '+total+' 句。':'保留原编排。')}
+  validate(doc);
+  return {doc,summary:(v6?'':'旧工作簿（再次导出升级为四表） · ')+'核对 '+seen.size+' 条，标注变化 '+changed+' 条。'+(story?(full?'替换网页编排':'按组名合并')+' '+plans.length+' 组，共 '+total+' 句。':'保留原编排。')}
  }
  function refresh(doc){
   const prev=at,j=refIndex;
@@ -2317,21 +2775,21 @@ function makeBook(source,sheetData,digest,consoleMode=false){
  let preview;
  function state(){
   const plans=groups();
-  $('bookOverview').textContent='全文本 '+num(ids.length)+' 条引用 · 剧情编排 '+num(plans.reduce((n,g)=>n+g[1].length,0))+' 句 · 剧情目录 '+num(plans.length)+' 组';
+  $('bookOverview').textContent=num(ids.length)+' 条引用 · '+num(plans.length)+' 组';
   $('resetBook').disabled=!current;
-  $('bookStatus').textContent=current?'使用本机导入版 · '+new Set([...Object.keys(current.changes),...Object.keys(current.extra||{})]).size+' 条自定义标注':'使用内置数据'
+  $('bookStatus').textContent=current?'使用本机导入版 · '+new Set([...Object.keys(current.changes),...Object.keys(current.extra||{})]).size+' 条自定义标注':''
  }
  let ready=false;
  function setup(){
   if(!ready){
-   try{if(initial)install(initial)}catch{install(null)}
+   try{const initial=storage();if(initial)install(initial)}catch{install(null)}
    ready=true
   }
   pending=null;$('applyBook').hidden=true;$('rawBook').checked=false;
   $('bookScope').hidden=!consoleMode;
   $('bookTools').querySelector('b').textContent=consoleMode?'主机版工作簿 · 全部平台 · .xlsx':'本体工作簿 · .xlsx';
   state();
-  $('catalogBox').ontoggle=()=>{if($('catalogBox').open){$('catalogSearch').value='';openDirectory()}};
+  $('catalogBox').ontoggle=()=>{if($('catalogBox').open){$('catalogSearch').value='';openDirectory(catalog,selected)}};
   const status=$('bookStatus');
   async function busy(fn){
    const buttons=['chooseBook','bookFile','exportBook','applyBook','resetBook','platformOpen','pfScope'].map($).filter(Boolean);
@@ -2343,7 +2801,7 @@ function makeBook(source,sheetData,digest,consoleMode=false){
    status.textContent='正在生成工作簿…';
    await new Promise(r=>setTimeout(r,40));
    const blob=await pack().generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3},mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(consoleMode?'UT-Console-':'UT-Dialogue-')+new Date().toISOString().slice(0,10)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(consoleMode?'UT-Console-':'UT-Dialogue-')+'v6-'+new Date().toISOString().slice(0,10)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
    status.textContent='已导出 '+ids.length+' 条引用 · '+groups().length+' 组'+($('rawBook').checked?' · '+rawGroups().size+' 个原始串':'')
   });
   $('chooseBook').onclick=()=>$('bookFile').click();
@@ -2499,8 +2957,7 @@ if(typeof initPlatforms==='function')initPlatforms();
 setupStories();results=activeRows;
 let builtinCN;
 async function useBuiltin(){
- const button=$('defaultFont');
- button.disabled=true;
+
  try{
   if(!builtinCN){
    const data=await bundledRequest||await (await fetch('./UT-CN-DR3-9fc400ba3b8f.utfont')).blob();
@@ -2508,13 +2965,13 @@ async function useBuiltin(){
   }
   installPack(builtinCN);
   importState();
-  $('loadmsg').textContent='已启用内置中文点阵字体。'
+
  }catch{
   $('loadmsg').textContent='字库加载失败，请重试。'
-  if(!installed)$('fontdesc').textContent='暂用 Zpix，可点击恢复内置字体重试。'
- }finally{button.disabled=false}
+  if(!installed)$('fontdesc').textContent='暂用 Zpix。'
+ }
 }
-$('defaultFont').onclick=async()=>{await useBuiltin();display()};
+
 await useBuiltin();
 document.getElementById('preparing').remove();
 restore();sync(false);

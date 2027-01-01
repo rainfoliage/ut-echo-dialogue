@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-release="3d9c0da9d5ad9c27fc7cf5f99645205ac4edff764bb36d20b079f9f8c1cfecde" lang="zh-CN">
+<html data-release="4e6dd3ee2f36df11f3addee0764251540b217d08a464134824a3089b3f887ac3" lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src 'self' file: data:; font-src data:; style-src 'self' 'unsafe-inline' file:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>UNDERTALE ECHO DIALOGUE</title>
@@ -899,12 +899,12 @@ function mountGroup(g,i){
   if(choices?.length>1){
    const select=document.createElement('select');
    select.setAttribute('aria-label','切换剧情组');
-   for(const l of choices)select.add(new Option(l.title,l.title,false,l===diff));
+   for(const l of choices)select.add(new Option(displayTitle(l.title),l.title,false,l===diff));
    select.onchange=()=>{bookIO.selected.set('group',select.value);refreshLayout()};
    $('context').append(select)
   }
   const heading=$('context').querySelector('h3');
-  heading.textContent=at.platform?compactGroupTitle(diff.title,at.platform):diff.title;
+  heading.textContent=displayTitle(at.platform?compactGroupTitle(diff.title,at.platform):diff.title);
   if(choices.length>1){
    const select=$('context').querySelector('select[aria-label="切换剧情组"]');
    heading.replaceChildren(select)
@@ -1209,7 +1209,7 @@ function fillFacets(codes){
 }
 fillFacets([...byCode.values()]);
 const val=k=>filters[k]||'';
-let words=[],searchAliases=new Map();
+
 function match(src,r,j){
  return Object.entries(filters).every(([k,v])=>{
   if(k==='key')return r.k===v;
@@ -1227,28 +1227,191 @@ function match(src,r,j){
   return src?.[k]===v
  })
 }
-function indicesFor(r,stop=false,skipReader=false){
- const other=words.filter(w=>searchAliases.has(w)||(!r.text.includes(w)&&!r.cnIndex?.includes(w)));
+let words=[], searchTab='', searchQuery='', searchIndex=null;
+let searchSections=new Map(), matchingGroups=[];
+const searchTabs=document.createElement('div');
+searchTabs.id='searchTabs';
+searchTabs.setAttribute('role','group');
+searchTabs.setAttribute('aria-label','搜索范围');
+$('readerTags').before(searchTabs);
+const searchNames={speaker:'发言',text:'正文',group:'剧情组',place:'地点',condition:'条件',mixed:'组合',partial:'分词',program:'程序'};
+const aliases=new Map(),englishNames=new Map();
+for(const [en,...other] of [["Frisk", "弗里斯克", "", "フリスク"], ["Flowey", "小花", "", "フラウィ"], ["Toriel", "托丽尔", "", "トリエル"], ["Sans", "杉斯", "", "衫斯|桑斯|サンズ"], ["Papyrus", "帕派瑞斯", "", "帕派鲁斯|帕派露斯|パピルス"], ["Undyne", "安黛因", "", "安戴因|アンダイン"], ["Alphys", "艾菲斯", "", "アルフィー"], ["Mettaton", "镁塔顿", "", "美塔顿|メタトン"], ["Asgore", "艾斯戈尔", "", "Asgore Dreemurr|アズゴア"], ["Asriel", "艾斯利尔", "", "Asriel Dreemurr|アズリエル"], ["Chara", "卡拉", "", "查拉|キャラ"], ["Nice Cream Guy", "好棒冰店员", "优质冰淇淋小贩", ""], ["Snowdin Shopkeeper", "雪町店长", "", ""], ["Gerson", "格尔森", "", "葛森"], ["Burgerpants", "汉堡裤", "", "漢堡褲"], ["Monster Kid", "怪物小孩", "", "怪物小子"], ["River Person", "河流人", "摆渡人", ""], ["Dummy", "假人", "训练人偶", ""], ["Froggit", "蛙吉特", "蛙吉", ""], ["Whimsun", "忧郁虫虫", "", ""], ["Moldsmal", "小模怪", "", ""], ["Napstablook", "纳普斯特", "", "幽灵纳普斯特|ナプスタブルーク"], ["Vegetoid", "蔬菜兽", "", ""], ["Loox", "卢克眼", "", ""], ["Snowdrake", "雪铁龙", "", ""], ["Chilldrake", "小酷龙", "", ""], ["Ice Cap", "冰帽盖", "icecap", ""], ["Doggo", "遁狗", "", ""], ["Lesser Dog", "小犬汪", "", ""], ["Jerry", "杰瑞", "", ""], ["Dogi", "狗夫妇", "", ""], ["Gyftrot", "礼物鹿", "", ""], ["Glyde", "老滑头", "", ""], ["Greater Dog", "大犬汪", "", ""], ["Mad Mew Mew", "愤怒喵喵", "", "疯喵喵|憤怒喵喵"], ["Aaron", "亚伦", "", ""], ["Woshua", "约刷亚", "", ""], ["Shyren", "害羞塞壬", "", ""], ["Mad Dummy", "愤怒假人", "", "愤怒人偶|憤怒假人"], ["Glad Dummy", "快乐假人", "", ""], ["Temmie", "提米", "", "天米"], ["Moldbygg", "大模怪", "", ""], ["Undyne the Undying", "不朽的安黛因", "", ""], ["Vulkin", "迷你火山", "", ""], ["Tsunderplane", "傲娇飞机", "", ""], ["Pyrope", "火岩绳", "", ""], ["So Sorry", "真抱歉", "", ""], ["Royal Guards", "皇家守卫", "皇家卫兵", ""], ["Muffet", "玛菲特", "", "瑪菲特"], ["Madjick", "疯狂魔术师", "", ""], ["Knight Knight", "晚安骑士", "", ""], ["Final Froggit", "终极蛙吉特", "", ""], ["Whimsalot", "忧伤虫爵士", "", ""], ["Astigmatism", "散光眼", "", ""], ["Mettaton EX", "镁塔顿 EX", "", ""], ["Mettaton NEO", "镁塔顿 NEO", "", ""], ["Memoryhead", "记忆脑", "", ""], ["Reaper Bird", "死神鸟", "", ""], ["Endogeny", "聚合犬", "", ""], ["Lemon Bread", "柠檬面包", "", ""], ["Snowdrake's Mother", "雪铁龙的母亲", "snowdrake 的妈妈", ""], ["Omega Flowey", "六魂花", "", ""], ["Lost Souls", "迷失的灵魂", "", ""], ["Moldessa", "终极模怪", "", ""], ["Parsnik", "欧防风兽", "", ""], ["Migospel", "哑剧蟑螂", "", ""], ["Annoying Dog", "神烦狗", "烦人狗", ""], ["Migosp", "福音蟑螂", "", ""], ["Bratty", "贝蒂", "", ""], ["Catty", "凯蒂", "", ""], ["Goner Kid", "", "", "灰色小孩"], ["Clam Girl", "", "", "蛤蜊女孩"], ["Royal Guard 01", "", "皇家卫兵 01", ""], ["Royal Guard 02", "", "皇家卫兵 02", ""], ["Snowman", "", "雪人", ""], ["Talking Rock", "", "会说话的岩石", ""], ["Innkeeper", "", "旅馆老板", "旅馆老板娘"], ["Purple Ferryman", "", "紫色摆渡者", ""], ["Sea Tea Guest", "", "海茶客人", ""], ["Cinnamon Bunny Guest", "", "肉桂兔客人", ""], ["Hand Receptionist", "", "手形接待员", ""], ["Business Manticore", "", "商务蝎狮", ""], ["Clam Guy", "", "蛤蜊先生", ""], ["Black Sausage", "", "黑香肠", ""], ["Diamond Boy", "", "菱形男孩", ""], ["Tall Diamond Boy", "", "高个菱形男孩", ""], ["Floating Fox Head", "", "漂浮狐狸头", ""], ["Echo Flower Guide", "", "回音花讲解员", ""], ["Echo Flower", "", "回音花", ""], ["Red Bird", "", "红鸟", ""], ["Big-Mouthed Diner", "", "大嘴食客", ""], ["Overheated Diner", "", "热得烦躁的食客", ""], ["Fish Diner", "", "怪鱼食客", ""], ["Dancing Mushroom", "", "跳舞蘑菇", ""], ["TV-Watching Guest", "", "门后看电视的住客", ""], ["Knock-Loving Guest", "", "喜欢敲门声的住客", ""], ["Little Dog", "", "小犬", ""], ["Library Lizard", "", "图书馆蜥蜴", ""], ["Anonymous Viewer", "", "匿名观众", ""], ["Skateboard Girl", "", "滑板女孩", ""], ["Businessperson", "", "商务人士", ""], ["Fire Coffee", "", "火焰咖啡", ""], ["Timid Donut Buyer", "", "买甜甜圈的胆小怪", ""], ["Fish Receptionist", "", "鱼形接待员", ""], ["Tree-Licking Monster", "", "舔榕树的怪物", ""], ["Lion in a Dress", "", "裙装狮子", ""], ["Diamond Greeter", "", "菱形迎宾员", ""], ["Hot Dog Harpy", "", "热狗哈比", ""], ["Waterfall Ferry", "", "瀑布短程渡船", ""], ["Puzzle Elder", "", "谜题老人", ""], ["Scarf Editor", "", "围巾编辑", ""], ["Innkeeper's Child", "", "旅馆老板的孩子", ""], ["Bug Catcher", "", "无名捕虫女孩", ""], ["Grassy Resident", "", "无名长草居民", ""], ["Sad Dragon", "", "悲伤龙", ""], ["Slime Guest", "", "史莱姆住客", ""], ["Puppy", "", "小狗", ""], ["Dog", "", "狗", ""], ["Politics Bear", "", "政治熊", ""], ["Gift Bear", "", "礼物熊", ""], ["Bunny Kid", "", "兔子小孩", ""], ["Bunny Sister", "", "兔子姐姐", ""], ["Ice Wolf", "", "冰狼", ""], ["Red Demon", "", "红恶魔", ""], ["Slime Father", "", "史莱姆爸爸", ""], ["Slime Daughter", "", "史莱姆女儿", ""], ["Slime Son", "", "史莱姆儿子", ""], ["Wrong Number Caller", "", "拨错号码的来电者", ""], ["Mushroom Guest", "", "蘑菇住客", ""], ["Froggit (x=340)", "", "x=340 的蛙吉", ""], ["Library Loox", "", "图书馆 loox", ""], ["Temmie Allergic to Temmie", "", "对天米过敏的 temmie", ""], ["Woshua's Bird", "", "woshua 身上的小鸟", ""], ["Snowdrake's Father", "", "snowdrake 的父亲", ""]]){
+ const names=[...new Set([en,...other].flatMap(t=>t.split('|')).filter(Boolean).map(norm))];
+ for(const name of names){
+  if(aliases.has(name))throw Error('角色别名冲突 '+name);
+  aliases.set(name,names);
+  englishNames.set(name,en)
+ }
+}
+// Cross-form identity applies only to lookup and filters. Keep speakers and XLSX rows intact.
+const ghostRole='Mad Dummy / Mad Mew Mew';
+const ghostNames=[...aliases.get('mad dummy'),...aliases.get('mad mew mew'),'mewmew','mew mew','madmewmew','maddummy',norm(ghostRole)];
+for(const name of ghostNames)aliases.set(name,ghostNames);
+const filterPerson=s=>aliases.get(norm(s.trim()))===ghostNames?ghostRole:displayName(s);
+const person=s=>aliases.get(norm(s.trim()))?.[0]||norm(s.trim());
+const displayName=s=>englishNames.get(norm(s.trim()))||s;
+const displayPeople=s=>String(s||'').split(/([、／/\n])/).map(displayName).join('');
+// Keep item and place names such as 雪人块 and 小狗屋 intact.
+const displayTitle=s=>s.split(/( · | › |：)/).map(displayName).join('')
+ .replace(/怪物小孩|训练人偶|谜题老人|蛙吉(?=的)|小狗(?=国王)/g,name=>' '+displayName(name)+' ').replace(/ +/g,' ').trim();
+const speakerIds=s=>String(s||'').split(/[、／/\n]/).map(person).filter(Boolean);
+function searchRecords(){
+ if(searchIndex?.source===activeRows&&searchIndex.catalog===bookIO.catalog())return searchIndex;
+ const catalog=bookIO.catalog(),records=[],speakers=new Set(),plans=new Map();
+ for(const r of activeRows){
+  const texts=[r.en,r.ja].map(t=>norm(clean(t||'')).trim());
+  for(let j=0;j<(r.links.length||1);j++){
+   const x=bookIO.details(r,j),names=speakerIds(x.who);
+   for(const n of names)speakers.add(n);
+   const groups=x.plans.map(g=>{
+    if(!plans.has(g)){
+     const people=catalog.get(g.title)?.values[2]||'';
+     plans.set(g,{g,title:norm(g.title),display:norm(displayTitle(g.title)),people:speakerIds(people)})
+    }
+    return plans.get(g)
+   });
+   const paths=x.plans.map(g=>[...g.paths[g.index.get(x.id)],g.conditions[g.index.get(x.id)]].join(' '));
+   const place=norm([x.area,x.place,x.rooms].join(' '));
+   const condition=norm([x.attr,x.type,x.kind,x.route,x.timeline,x.condition,...paths,r.platform?.label,r.platform?.topic].join(' '));
+   const source=refs[r.links[j]?.[0]];
+   const technical=norm([r.k,r.keyID,r.enID,r.jaID,"#"+(r.platform?.number||r.idx+1),source?.name,source?.o,source?.e,r.platform?.refs[j],'引用 '+x.number].join(' '));
+   records.push({r,j,texts,names,groups,place,condition,technical})
+  }
+ }
+ return searchIndex={source:activeRows,catalog,records,speakers}
+}
+function resetQuery(){
+ searchQuery='';searchTab='';words=[];searchSections.clear();matchingGroups=[];searchTabs.replaceChildren()
+}
+function searchScope(term){
+ if(!term){resetQuery();return}
+ const index=searchRecords();
+ if(searchQuery!==term)searchTab='';
+ searchQuery=term;
+ const phrase=term.replace(/^["“](.*)["”]$/,'$1');
+ const quoted=phrase!==term;
+ if(!phrase){resetQuery();return}
+ const tokens=term.match(/"[^"]+"|“[^”]+”|[^ ]+/g)||[];
+ const parts=tokens.map(s=>s.replace(/^["“]|["”]$/g,'')).filter(Boolean);
 
- const program=other.length||Object.keys(filters).length,found=[];
- for(let j=0;j<(r.links.length||1);j++){
+ const fullName=person(phrase);
+ const isSpeaker=!quoted&&(index.speakers.has(fullName)||aliases.has(phrase));
+ const variants=isSpeaker?aliases.get(phrase)||[phrase]:[phrase];
+ const matchesText=(e,s)=>e.texts.some(t=>t.includes(s))||!!e.r.cnIndex?.includes(s);
+ const lookup=isSpeaker?fullName:phrase;
+ let actor='',rest=parts;
+ if(parts.length>1&&!isSpeaker){
+  for(let n=Math.min(6,parts.length-1);n>0&&!actor;n--){
+   for(let i=0;i+n<=parts.length;i++){
+    const name=parts.slice(i,i+n).join(' ');
+    if(index.speakers.has(person(name))||aliases.has(name)){
+     actor=name;rest=parts.slice(0,i).concat(parts.slice(i+n));break
+    }
+   }
+  }
+ }
+ const room=storyRooms.resolve(lookup);
+ const priority=/^(obj_|gml_|scr_|item_|msc |code |objt |引用 |#)/.test(phrase)?'program':room||phrase.startsWith('room_')?'place':'';
+ const groupHits=new Map(),buckets=new Map(),hasFilters=Object.keys(filters).length>0;
+ let exactKey=false,exactGroup=false;
+ function add(type,e){
+  if(!buckets.has(type))buckets.set(type,new Map());
+  const bucket=buckets.get(type);
+  if(!bucket.has(e.r))bucket.set(e.r,[]);
+  if(bucket.get(e.r).at(-1)!==e.j)bucket.get(e.r).push(e.j)
+ }
+ for(const e of index.records){
+  const {r,j,names,groups,place,condition,technical}=e;
+  if(hasFilters&&!programPass(r,j))continue;
+  const spoken=isSpeaker&&names.includes(fullName);
+  if(spoken)add('speaker',e);
+  const literal=variants.some(s=>matchesText(e,s));
+  if(literal&&!spoken)add('text',e);
+  if(quoted)continue;
+  if(place.includes(lookup)||(room&&readerRoomHit(r,j,room)))add('place',e);
+  if(condition.includes(lookup))add('condition',e);
+  if(norm(r.k)===phrase)exactKey=true;
+  if(technical.includes(lookup)||(/^room_|^msc |^code |^objt /.test(phrase)&&
+    (refs[r.links[j]?.[0]]?.text.includes(phrase)||objectHints(r,j).some(([s])=>s?.text.includes(phrase))||
+    (phrase.startsWith('msc ')&&casesFor(r,j).map(String).includes(phrase.slice(4))))))add('program',e);
+  for(const plan of groups){
+   if(!variants.some(s=>plan.title.includes(s)||plan.display.includes(s))&&!(isSpeaker&&plan.people.includes(fullName)))continue;
+   add('group',e);
+   if(readerOn&&!readerMatch(r,j))continue;
+   if(plan.title===phrase||plan.display===phrase)exactGroup=true;
+   if(!groupHits.has(plan))groupHits.set(plan,[]);
+   groupHits.get(plan).push(e)
+  }
+  if(parts.length>1&&!isSpeaker){
+   if(actor){
+    if(names.includes(person(actor))&&rest.every(s=>place.includes(s)||condition.includes(s)||matchesText(e,s)||groups.some(g=>g.title.includes(s))))add('mixed',e)
+   }else if(!literal&&parts.every(s=>matchesText(e,s)))add('partial',e)
+  }
+ }
+ matchingGroups=[...groupHits].sort(([a],[b])=>Number(b.title===phrase)-Number(a.title===phrase));
+ searchSections=buckets;
+ const order=[...new Set([exactKey?'program':'',exactGroup?'group':'',priority,'speaker',actor?'mixed':'','text','mixed','group','place','condition','partial','program'])];
+ const counts=new Map();
+ for(const type of order){
+  const bucket=buckets.get(type);
+  if(!bucket)continue;
+  let count=type==='group'?matchingGroups.length:bucket.size;
+  if(readerOn&&type!=='group'){
+   count=0;
+   for(const [r,js] of bucket)for(const j of js)if(readerMatch(r,j))count++
+  }
+  if(count)counts.set(type,count)
+ }
+ if(!counts.has(searchTab))searchTab=counts.keys().next().value||'';
+ words=searchTab==='mixed'||searchTab==='partial'?parts:variants;
+ const selected=buckets.get(searchTab);
+ if(selected&&['program','text'].includes(searchTab)){
+  const rank=r=>searchTab==='program'?Number(norm(r.k)!==phrase):Number(![r.en,r.ja,r.readCN,r.readB].some(t=>t&&norm(clean(t)).trim()===phrase));
+  const ranked=[...selected].map(pair=>[rank(pair[0]),pair]).sort((a,b)=>a[0]-b[0]);
+  buckets.set(searchTab,new Map(ranked.map(v=>v[1])))
+ }
+ searchTabs.replaceChildren();
+ for(const [type,count] of counts){
+  const b=document.createElement('button');
+  b.textContent=(isSpeaker&&type==='text'?'提及':searchNames[type])+' '+num(count);
+  b.setAttribute('aria-pressed',String(type===searchTab));
+  b.dataset.scope=type;
+  b.onclick=()=>{searchTab=type;search();mobile(true)};
+  searchTabs.append(b)
+ }
+}
+function programPass(r,j){
+ return match(refs[r.links[j]?.[0]],r,j)||objectHints(r,j).some(([s])=>match(s,r,j))
+}
+function indicesFor(r,stop=false,skipReader=false){
+ const pool=searchQuery?searchSections.get(searchTab)?.get(r)||[]:Array.from({length:r.links.length||1},(_,i)=>i);
+ const found=[];
+ for(const j of pool){
   if(!skipReader&&readerOn&&!readerMatch(r,j))continue;
-  const src=refs[r.links[j]?.[0]],hit=s=>match(s,r,j)&&other.every(w=>searchAliases.has(w)?readerRoomHit(r,j,searchAliases.get(w)):s?.text.includes(w)||bookIO.searchText(r,j).includes(w));
-  if(!program||hit(src)||objectHints(r,j).some(([s])=>hit(s))){found.push(j);if(stop)break}
+  if(!searchQuery&&Object.keys(filters).length&&!programPass(r,j))continue;
+  found.push(j);if(stop)break
  }
  return found
 }
 function findRef(r){return indicesFor(r,true)[0]??-1}
+function searchGroupPreview([plan,hits]){
+ const {r,j}=hits[0],g=plan.g;
+ return '<button class="hit '+(bookIO.selected.get("group")===g.title?"sel":"")+'" data-id="'+r.idx+'" data-ref="'+j+'" data-layout="'+esc(g.title)+'"><span class="line">'+esc(displayTitle(g.title))+'</span><span class="hitMeta">'+g.pairs.length+' 句 · '+esc(referenceTrail(r,j))+'</span></button>'
+}
 
 function search(prefer){
- const term=norm($('q').value.trim());words=storyRooms.resolve(term)?[term]:term.split(' ').filter(Boolean);
- searchAliases=new Map(words.map(w=>[w,storyRooms.resolve(w)]).filter(([,room])=>room));
+ const term=norm($('q').value.trim());
+ searchScope(term);
+ const pool=term?[...(searchSections.get(searchTab)?.keys()||[])]:activeRows;
  if(readerOn){
   readerMatches=new Map();
-  for(const r of activeRows){const js=indicesFor(r);if(js.length)readerMatches.set(r,js)}
+  for(const r of pool){const js=indicesFor(r);if(js.length)readerMatches.set(r,js)}
   results=[...readerMatches.keys()];renderReaderView()
- }else results=activeRows.filter(r=>findRef(r)>=0);
- if(term&&results.length){
+ }else results=term?pool:pool.filter(r=>findRef(r)>=0);
+ if(searchTab==='group'&&matchingGroups.length){
+  const [plan,hits]=matchingGroups[0];bookIO.selected.set('group',plan.g.title);prefer=hits[0].r
+ }else if(term&&results.length){
   const r=results[0],list=bookIO.memberships(r.idx+'/'+findRef(r));
   const match=list.find(plan=>norm(plan.title)===term)||list.find(plan=>norm(plan.title).includes(term));
   if(match)bookIO.selected.set('group',match.title)
@@ -1256,6 +1419,7 @@ function search(prefer){
  const pos=results.indexOf(prefer);
  const keepRef=pos>=0&&at===prefer&&readerOn&&readerMatches.get(prefer)?.includes(refIndex);
  at=pos>=0?prefer:results[0];refIndex=keepRef?refIndex:at?findRef(at):0;
+ if(searchTab==='group'&&matchingGroups.length)refIndex=matchingGroups[0][1][0].j;
  page=Math.max(0,Math.floor(slotOf(at,refIndex)/per));$('filter').textContent='程序索引'+(Object.keys(filters).length?' '+Object.keys(filters).length:'');
  list();display();sync(false)
 }
@@ -1280,12 +1444,12 @@ function resultPreview(r,j=null){
  return '<button class="hit '+(r===at&&(j==null||refIndex===j)?'sel':'')+'" data-id="'+r.idx+'"'+(j==null?'':' data-ref="'+j+'"')+' title="'+key+'">'+preview+(meta?'<span class="hitMeta">'+esc(meta)+'</span>':'')+'<i>#'+(r.platform?.number||r.idx+1)+(j!=null&&r.links.length>1?' · '+(j+1):'')+'</i><em>'+key+'</em></button>'
 }
 function list(){
- const pooled=readerOn?readerHits:results;
- $('count').textContent=readerOn?'共 '+num(pooled.length)+(readerUnit==='groups'?' 组／独立条目':' 条引用'):'共 '+num(pooled.length)+' 条';
+ const grouped=searchTab==='group',pooled=grouped?matchingGroups:readerOn?readerHits:results;
+ $('count').textContent=grouped?'共 '+num(pooled.length)+' 组':readerOn?'共 '+num(pooled.length)+(readerUnit==='groups'?' 组／独立条目':' 条引用'):'共 '+num(pooled.length)+' 条';
  $('pages').textContent=(pooled.length?page+1:0)+' / '+Math.ceil(pooled.length/per);
  $('prev').disabled=page===0;$('next').disabled=(page+1)*per>=pooled.length;
  $('results').classList.toggle('readerGroupList',readerOn&&readerUnit==='groups');
- $('results').innerHTML=(readerOn?pooled.slice(page*per,page*per+per).map(resultReader):pooled.slice(page*per,page*per+per).map(r=>resultPreview(r))).join('')||'<p class="empty">没有匹配条目。可清空筛选条件后重试。</p>';
+ $('results').innerHTML=(grouped?pooled.slice(page*per,page*per+per).map(searchGroupPreview):readerOn?pooled.slice(page*per,page*per+per).map(resultReader):pooled.slice(page*per,page*per+per).map(r=>resultPreview(r))).join('')||'<p class="empty">没有匹配条目。可清空筛选条件后重试。</p>';
  const sel=$('results').querySelector('.sel');if(sel)sel.scrollIntoView({block:'nearest',inline:'nearest'});else $('results').scrollTop=0
 }
 function sync(push){const u=location.href.split('#')[0]+(at?'#'+encodeURIComponent(at.k)+(refIndex?'@'+refIndex:''):'');if(u!==location.href){try{history[push?'pushState':'replaceState'](null,'',u)}catch{if(at)location.hash=encodeURIComponent(at.k)}}}
@@ -1391,7 +1555,7 @@ const readerAPI=(()=>{
  const facets={
   platform:'平台',topic:'主题',place:'地点',role:'人物',dialogue:'对话属性',variant:'剧情与分支',route:'路线与条件'
  };
- const leads=['Mad Mew Mew','sans','papyrus','toriel','undyne','alphys','mettaton','asgore','flowey','asriel','chara','frisk','怪物小孩'];
+ const leads=['Mad Mew Mew','sans','papyrus','toriel','undyne','alphys','mettaton','asgore','flowey','asriel','chara','frisk','怪物小孩'].map(filterPerson);
  const regions=['遗迹','雪镇','瀑布','热域','核心','真正的实验室','新家','地表','结局','渡船','战斗地点待核','其他地点'];
  const nonPeople=new Set('控制 系统 系统提示 旁白 书面 字幕 战斗 待核 无角色发言 音效 界面 选项 无'.split(' '));
  function areas(area){
@@ -1409,7 +1573,7 @@ const readerAPI=(()=>{
    case 'platform':return row.platformLabel?[[row.platformLabel]]:[];
    case 'topic':return row.platformTopic?[row.platformTopic.split(' · ')]:[];
    case 'role':
-    return speakers(row).filter(n=>!nonPeople.has(n)).flatMap(n=>leads.includes(n)?[[n]]:
+    return [...new Set(speakers(row).filter(n=>!nonPeople.has(n)).map(filterPerson))].flatMap(n=>leads.includes(n)?[[n]]:
      areas(row.sceneArea).map(a=>[regions.includes(a)?a:'其他地点',n]));
    case 'place':{
     const paths=[];
@@ -1492,13 +1656,14 @@ function renderReaderView(){
  $('readerTags').innerHTML=tags.join('')+(readerUnit==='groups'?'<span class="sub"> 剧情组 · 只列命中引用</span>':'');
 }
 function slotOf(r,j){
+ if(searchTab==='group')return matchingGroups.findIndex(([plan])=>plan.g.title===bookIO.selected.get('group'));
  if(!readerOn)return results.indexOf(r);
  return readerHits.findIndex(hit=>hit.r===r&&hit.j===j||hit.refs?.some(pair=>pair[0]===r&&pair[1]===j))
 }
 function resultReader(hit){
  if(hit.r)return resultPreview(hit.r,hit.j);
  const g=hit.group;
- return '<section><h4>'+esc(g.title)+'</h4><div class="sub">命中 '+hit.refs.length+' / '+g.pairs.length+' 句</div>'+
+ return '<section><h4>'+esc(displayTitle(g.title))+'</h4><div class="sub">命中 '+hit.refs.length+' / '+g.pairs.length+' 句</div>'+
   hit.refs.map(([r,j])=>{
    const caption=referenceTrail(r,j,true);
    const preview=visibleLang().map(k=>k==='cn2'?r.readB:k==='cn'?r.readCN:clean(r[k]||'')).find(Boolean)||r.k;
@@ -1530,7 +1695,7 @@ function initReader(){
    if(li.classList.contains('actorHeading')){li.hidden=!!term;return false}
    const detail=li.querySelector(':scope > details');
    const label=li.querySelector(':scope > label span,:scope > details > summary span');
-   const match=all||norm(label.textContent).includes(term)||(field==='role'&&norm(label.textContent)===bookIO.personName(term));
+   const match=all||norm(label.textContent).includes(term)||(field==='role'&&person(label.textContent)===person(term));
    let child=false;
    if(detail){
     if(term&&!detail.hasAttribute('data-before'))detail.dataset.before=detail.open?'1':'0';
@@ -1613,7 +1778,7 @@ function initReader(){
   return '<ul>'+sorted.map(render).join('')+'</ul>';
   function render([name,kids]){
    const path=[...parents,name],code=esc(readerAPI.pathKey(path)),
-    label='<label><input type="checkbox" data-dim="'+dim+'" value="'+code+'"><span>'+esc(name)+'</span></label>';
+    label='<label><input type="checkbox" data-dim="'+dim+'" value="'+code+'"><span>'+esc(dim==='variant'&&!parents.length?displayTitle(name):name)+'</span></label>';
    if(dim==='role'&&!parents.length&&kids.size)return '<li><details><summary><span>'+esc(name)+'</span><small>'+kids.size+' 人</small></summary>'+treeFor(dim,kids,path)+'</details></li>';
    return '<li>'+(kids.size?'<details><summary>'+label+'</summary>'+treeFor(dim,kids,path)+'</details>':label)+'</li>'
   }
@@ -1691,7 +1856,7 @@ function dialogueTrail(area,place,person,attr,type){
  const list=v=>[...new Set([v].flat().flatMap(t=>String(t||'').split('\n')).map(t=>t.trim()).filter(t=>t&&t!=='无'))];
  const areas=list(area),rooms=list(place).filter(t=>!areas.includes(t));
  const location=[areas.join('、'),rooms.join('、')].filter(Boolean).join(' · ');
- const subject=[location,list(person).join('、')].filter(Boolean).join(' > ');
+ const subject=[location,list(person).map(displayPeople).join('、')].filter(Boolean).join(' > ');
  return [subject,list(attr).join('、')||list(type).join('、')].filter(Boolean).join(' >> ')
 }
 function referenceTrail(r,j,local=false){
@@ -1721,7 +1886,7 @@ function renderAnnotations(){
   for(let i=start;i<p.length;i++)trail.push(add('place',p.slice(0,i+1)))
  }
  const dialogue=paths('dialogue'),people=paths('role');
- const speaker=people.map(p=>add('role',p,p.length===1&&people.length===1?x.who:p.at(-1)));
+ const speaker=people.map(p=>add('role',p,p.at(-1)===ghostRole?displayPeople(x.who):displayName(p.at(-1))));
  for(const p of dialogue.filter(p=>p[0]==='非人物文本'))speaker.push(add('dialogue',p.slice(0,2)));
  const attr=dialogue.filter(p=>p[0]==='发言属性'||p[0]==='非人物文本'&&p.length>2).map(p=>add('dialogue',p));
  const join=a=>a.filter(Boolean).join('、');
@@ -1739,7 +1904,7 @@ function renderAnnotations(){
  }
  addTrigger(['分支条件',condition],condition);
  const triggerLine=triggers.filter(Boolean).join(' · ');
- const shortTitle=at.platform?compactGroupTitle(title,at.platform):title;
+ const shortTitle=displayTitle(at.platform?compactGroupTitle(title,at.platform):title);
  const platform=at.platform?item('平台',tag('platform',[at.platform.label])):'';
  const topic=at.platform?.topic.split(' · ')||[];
  const extraTopic=topic.filter(t=>!seen.has(t)&&t!==x.type&&t!==shortTitle);
@@ -1773,7 +1938,7 @@ function sceneIndex(r,j,base){
  const out={...base,visibility:list('kind'),timeline:list('timeline'),route:list('route')};
  if(sheet){
   if(r.platform){out.platformLabel=r.platform.label;out.platformTopic=r.platform.topic}
-  out.speaker=bookIO.personName(sheet.speaker);
+  out.speaker=displayPeople(sheet.speaker);
   out.groupRoutes=[];
   out.attribute=sheet.attr;
   if(typeof bookIO!=='undefined')out.dialogue=v.dialogue;
@@ -1842,7 +2007,7 @@ function display(){
 }
 narrowSearch.addEventListener('change',updateSearchPrompt);
 updateSearchPrompt();
-function clearAll(){clearReader();filters={};$('q').value=''}
+function clearAll(){resetQuery();clearReader();filters={};$('q').value=''}
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-close'))b.closest('dialog').close();
@@ -1850,7 +2015,7 @@ document.addEventListener('click',ev=>{
  if(b.dataset.id!=null)choose(rows[+b.dataset.id],true,+b.dataset.ref);
  if(b.dataset.f){filters={};$('q').value='';filters[b.dataset.f]=b.dataset.v;search(at);mobile(true);tell('已筛选 · '+b.dataset.v)}
 });
-$('q').oninput=()=>{search();mobile(true)};
+$('q').oninput=e=>{if(!e.isComposing){search();mobile(true)}};
 $('clear').onclick=()=>{clearAll();search(activeRows[0]?.platform?activeRows[0]:first);mobile(false)};
 $('prev').onclick=()=>{page--;list()};$('next').onclick=()=>{page++;list()};
 $('toggle').onclick=()=>{mobile(!document.body.classList.contains('list'));if(document.body.classList.contains('list'))list()};
@@ -1970,12 +2135,14 @@ function makeDirectory({metadata,consoleMode,record,get,category,sheetData}){
  }
  // Keep a matching path as the landing point. Sibling arms are never combined.
  const fieldIndex=[0,1,2,2,3,4];
- const fieldsOf=g=>g.fields??=g.values.map((s,i)=>i===4?[...new Set([...splitList(s),...(g.conditions||[])])]:splitList(s));
+ const shownPerson=v=>typeof filterPerson==='function'?filterPerson(v):v;
+ const fieldsOf=g=>g.fields??=g.values.map((s,i)=>i===2?[...new Set(splitList(s).map(shownPerson))]:i===4?[...new Set([...splitList(s),...(g.conditions||[])])]:splitList(s));
  function referencesFor(g,i,v){
   g.byField??=[];
   if(!g.byField[i]){
    const map=new Map();
-   for(const r of g.refs)for(const value of r.data[i]){
+   for(const r of g.refs)for(const raw of r.data[i]){
+    const value=i===2?shownPerson(raw):raw;
     if(!map.has(value))map.set(value,[]);
     map.get(value).push(r)
    }
@@ -2006,7 +2173,7 @@ function makeDirectory({metadata,consoleMode,record,get,category,sheetData}){
   if(rendered?.catalog!==catalog()||list.firstChild!==rendered.nodes[0]){
    const nodes=entries.map(g=>{
     const b=document.createElement('button'),sub=document.createElement('small');
-    b.textContent=g.title+' · '+g.refs.length+' 句';
+    b.textContent=displayTitle(g.title)+' · '+g.refs.length+' 句';
     sub.textContent=[dialogueTrail(...g.values.slice(0,4)),g.values[4]].filter(Boolean).join('　');b.append(sub);
     b.onclick=()=>{
      const [r,j]=get(b.dataset.landing);
@@ -2039,7 +2206,8 @@ function makeDirectory({metadata,consoleMode,record,get,category,sheetData}){
    const query=controls.map(s=>s.value),term=norm(titleSearch.value.trim());
    const active=query.filter(Boolean).length;
    toggle.textContent='筛选'+(active?' · '+active:'');
-   const matches=g=>!term||(g.search??=norm([g.title,...g.values].join(' '))).includes(term);
+   const variants=aliases.get(term)||[term];
+   const matches=g=>!term||variants.some(t=>(g.search??=norm([g.title,displayTitle(g.title),...g.values].join(' '))).includes(t));
    const visible=term&&!optionsPanel.hidden?entries.filter(matches):entries;
    if(!optionsPanel.hidden)controls.forEach((el,i)=>{
     const options=new Map();

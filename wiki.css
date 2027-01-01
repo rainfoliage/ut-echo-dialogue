@@ -520,6 +520,13 @@ header .mast #load{background:transparent;border:0;opacity:.88;padding-inline:6p
 #imports #langGuide code{color:var(--link);white-space:nowrap}
 #imports #langPrivacy{font-size:13px;color:var(--soft)}
 
+#searchTabs{display:flex;flex-wrap:wrap;gap:4px;flex:none;padding:5px 10px 8px}
+#searchTabs:empty{display:none}
+#searchTabs button{font:14px/1.45 var(--body);padding:4px 7px;color:var(--link);background:transparent;border:1px solid transparent}
+#searchTabs button:is(:hover,:focus-visible){border-color:var(--link)}
+#searchTabs button[aria-pressed=true]{background:var(--link);color:#080808}
+@media(max-width:760px){body:not(.list) #searchTabs{display:none}}
+
 #platformOpen{white-space:nowrap;background:var(--recess);border:1px solid var(--edge-color);height:35px;padding-inline:11px}
 #platformOpen[aria-pressed=true]{background:var(--pressed);box-shadow:inset 0 -2px var(--accent)}
 #pfScope{max-width:calc(100% - 60px);background:var(--tinted);color:var(--soft);border:1px solid var(--edge-color);padding:5px;font-size:14px}
